@@ -65,13 +65,13 @@ export const ContactCanvas: React.FC = () => {
         {/* SECTION HEADER */}
         <div className="space-y-3 max-w-3xl">
           <h2
-            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
+            className="reveal text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             Let's Connect &amp; Build Together
           </h2>
 
           <p
-            className="text-zinc-300 text-sm sm:text-base leading-relaxed"
+            className="reveal text-zinc-300 text-sm sm:text-base leading-relaxed"
           >
             I'm actively looking for opportunities in Systems Engineering, Applied AI/ML, and Software Development. Whether you have an internship role, a project idea, or just want to chat, feel free to reach out!
           </p>
@@ -81,7 +81,7 @@ export const ContactCanvas: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* LEFT COLUMN (5 Cols): Direct Connection Badges */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="reveal-tilt lg:col-span-5 flex flex-col gap-4">
             
             {/* Email Connection Badge */}
             <div className="p-5 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-all duration-300 flex items-center justify-between gap-4 shadow-xl group">
@@ -102,6 +102,7 @@ export const ContactCanvas: React.FC = () => {
 
               <button
                 onClick={handleCopyEmail}
+                data-cursor="Copy"
                 className="w-11 h-11 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg bg-black/80 border border-zinc-800 hover:border-kiwi text-zinc-400 hover:text-white transition-all shrink-0 cursor-pointer"
                 title="Copy email to clipboard"
                 aria-label="Copy email"
@@ -172,7 +173,7 @@ export const ContactCanvas: React.FC = () => {
           </div>
 
           {/* RIGHT COLUMN (7 Cols): Message Composer Card */}
-          <div className="lg:col-span-7">
+          <div className="reveal-tilt lg:col-span-7">
             <div className="relative p-6 sm:p-8 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border shadow-2xl overflow-hidden h-full flex flex-col justify-between gap-6">
               
               {/* CARD HEADER */}

@@ -56,7 +56,7 @@ export const AboutCanvas: React.FC = () => {
         {/* HEADER & BIO SUMMARY */}
         <div className="space-y-3 max-w-3xl">
           <h2
-            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
+            className="reveal text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-kiwi via-kiwi-yellow to-kiwi-chartreuse">
               Bridging Low-Level Systems with Practical AI Engineering
@@ -64,7 +64,7 @@ export const AboutCanvas: React.FC = () => {
           </h2>
 
           <div className="mt-2">
-            <p className="text-zinc-300 text-sm sm:text-base md:text-lg leading-relaxed inline-block">
+            <p className="reveal text-zinc-300 text-sm sm:text-base md:text-lg leading-relaxed inline-block">
               I'm a 3rd-year CSE student at VIT Chennai. Most of my work sits where systems meet AI: fine-tuning small models until they stay in role, grounding them with RAG, and running them on hardware people actually have, from a CPU-only laptop to a hardened Linux server behind Caddy. I care about the unglamorous parts that make software trustworthy: guardrails, rate limits, tests and clean deployments. I'm also Vice Chairperson of the Zero Bugs Club at VIT Chennai, where I've organised tech events with 170+ participants.
             </p>
           </div>
@@ -77,7 +77,7 @@ export const AboutCanvas: React.FC = () => {
             return (
               <div
                 key={pillar.id}
-                className="relative p-5 rounded-xl bg-kiwi-surface/80 border border-kiwi-border hover:border-kiwi/40 transition-colors flex flex-col gap-3 shadow-lg group"
+                className="reveal-tilt relative p-5 rounded-xl bg-kiwi-surface/80 border border-kiwi-border hover:border-kiwi/40 transition-colors flex flex-col gap-3 shadow-lg group"
               >
                 <div className="flex items-center justify-between text-xs font-mono">
                   <div className="flex items-center gap-1.5 font-semibold" style={{ color: pillar.color }}>

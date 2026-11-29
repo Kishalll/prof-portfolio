@@ -7,6 +7,7 @@ import { ProjectsCanvas } from './components/projects/ProjectsCanvas';
 import { SkillsCanvas } from './components/skills/SkillsCanvas';
 import { ContactCanvas } from './components/contact/ContactCanvas';
 import { VisitorCursor } from './components/canvas/VisitorCursor';
+import { IntroLoader } from './components/intro/IntroLoader';
 import { BackgroundField } from './components/canvas/BackgroundField';
 
 export default function App() {
@@ -17,6 +18,9 @@ export default function App() {
     <div className="relative min-h-screen overflow-x-clip bg-black text-white font-sans selection:bg-kiwi selection:text-black">
       {/* The visitor's own cursor (replaces the native pointer on mouse devices) */}
       <VisitorCursor />
+
+      {/* First-visit loading screen: Data → Train → Deploy pipeline pulse, then zooms into the hero */}
+      <IntroLoader />
 
       {/* Background Dot-Matrix Canvas Grid */}
       <div 

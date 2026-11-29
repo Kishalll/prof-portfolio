@@ -77,13 +77,13 @@ export const SkillsCanvas: React.FC = () => {
         {/* SECTION HEADER */}
         <div className="space-y-3 max-w-3xl">
           <h2
-            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
+            className="reveal text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             Technologies &amp; Tools
           </h2>
 
           <p
-            className="text-zinc-300 text-sm sm:text-base leading-relaxed"
+            className="reveal text-zinc-300 text-sm sm:text-base leading-relaxed"
           >
             Languages, frameworks, and developer tools I work with across systems engineering, AI pipelines, and application development.
           </p>
@@ -96,9 +96,9 @@ export const SkillsCanvas: React.FC = () => {
             return (
               <div 
                 key={tray.id}
-                className="relative"
+                className="reveal-tilt relative"
               >
-                <div className="relative p-6 sm:p-7 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-all duration-300 flex flex-col gap-4 shadow-xl overflow-hidden h-full group">
+                <div className="relative p-6 sm:p-7 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-colors duration-300 flex flex-col gap-4 shadow-xl overflow-hidden h-full group">
                   
                   {/* TRAY HEADER */}
                   <div className="flex items-start gap-4">

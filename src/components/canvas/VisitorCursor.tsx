@@ -12,11 +12,25 @@ import gsap from 'gsap';
 const FIELD_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
 const CLICKABLE_SELECTOR = 'a, button, [role="button"], summary, label';
 
+/** Word shown next to the cursor: an explicit data-cursor, else a sensible default for links. */
+function labelFor(target: Element): string {
+  const tagged = target.closest<HTMLElement>('[data-cursor]');
+  if (tagged) return tagged.dataset.cursor || '';
+  const link = target.closest<HTMLAnchorElement>('a[href]');
+  if (!link) return '';
+  const href = link.getAttribute('href') || '';
+  if (href.startsWith('mailto:')) return 'Email';
+  if (href.startsWith('#')) return 'Go';
+  if (href.endsWith('.pdf')) return 'Open';
+  return link.target === '_blank' ? 'Open' : '';
+}
+
 export const VisitorCursor = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
   const [isOverField, setIsOverField] = useState(false);
+  const [label, setLabel] = useState('');
   const visibleRef = useRef(false);
   const elRef = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0 });
@@ -45,6 +59,7 @@ export const VisitorCursor = () => {
       if (target && target.closest) {
         setIsOverField(target.closest(FIELD_SELECTOR) !== null);
         setIsHovered(target.closest(CLICKABLE_SELECTOR) !== null);
+        setLabel(labelFor(target));
       }
     };
 
@@ -102,6 +117,14 @@ export const VisitorCursor = () => {
           strokeLinejoin="round"
         />
       </svg>
+      {/* Context label: what a click will do here */}
+      <span
+        className={`absolute left-5 top-4 px-2 py-0.5 rounded-md bg-kiwi text-black font-mono text-[10px] font-semibold whitespace-nowrap origin-top-left transition-[opacity,transform] duration-150 ${
+          label ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
+        }`}
+      >
+        {label}
+      </span>
     </div>
   );
 };

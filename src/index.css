@@ -82,3 +82,40 @@ html.lenis, html.lenis body {
     cursor: text !important;
   }
 }
+
+/* ---------- 1. Scroll-driven reveals (native scroll timelines; static where unsupported) ---------- */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes reveal-tilt {
+  from { opacity: 0; transform: perspective(1000px) translateY(56px) rotateX(16deg); }
+  to { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .reveal-tilt {
+      transform-origin: 50% 100%;
+      animation: reveal-tilt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+/* ---------- 3. Stacked project deck: cards pin and the next one slides over ---------- */
+/* Only where a whole card fits on screen; phones and short windows get a plain list. */
+@media (min-width: 768px) and (min-height: 760px) {
+  .deck-card {
+    position: sticky;
+    top: var(--deck-top);
+    transform-origin: top center;
+    transform: scale(calc(1 - var(--cover, 0) * 0.05));
+    filter: brightness(calc(1 - var(--cover, 0) * 0.45));
+  }
+}
