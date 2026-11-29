@@ -182,11 +182,10 @@ export const CanvasHeader: React.FC<CanvasHeaderProps> = ({ buildKey = 0 }) => {
 
       <div ref={innerBarRef} className="max-w-6xl mx-auto flex items-center justify-between relative z-10">
         {/* Left: Brand Identity */}
-        <div ref={brandRef} style={initialStyle} className="flex items-center gap-3.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-kiwi shadow-kiwi-glow-sm" />
-          <span className="text-base md:text-lg font-semibold tracking-tight text-white whitespace-nowrap">Kishal P</span>
-          <span className="hidden lg:inline text-zinc-600 font-mono text-sm">/</span>
-          <span className="hidden lg:inline whitespace-nowrap text-sm font-mono text-zinc-400">Systems &amp; Applied AI</span>
+        <div ref={brandRef} style={initialStyle} className="flex-1">
+          <a href="#hero" className="font-display text-xl md:text-2xl font-bold tracking-tight text-white whitespace-nowrap leading-none" aria-label="Kishal P, back to top">
+            Kishal P<span className="text-kiwi">.</span>
+          </a>
         </div>
 
         {/* Center: Clean Navigation */}
@@ -211,7 +210,7 @@ export const CanvasHeader: React.FC<CanvasHeaderProps> = ({ buildKey = 0 }) => {
         </nav>
 
         {/* Right: Actions */}
-        <div ref={actionsRef} style={initialStyle} className="flex items-center gap-1 md:gap-3.5">
+        <div ref={actionsRef} style={initialStyle} className="flex-1 flex items-center justify-end gap-1 md:gap-3.5">
           <a
             href="https://github.com/Kishalll"
             target="_blank"

@@ -19,7 +19,7 @@ const PILLARS_DATA = [
     id: 'linux-pillar',
     number: '01',
     title: 'Systems & Deployment',
-    description: 'Reverse proxy routing (Nginx, Caddy), SSL/TLS orchestration, Docker containerization, and production Linux server deployment workflows.',
+    description: 'Reverse proxy routing, TLS orchestration, Docker containerization, and production Linux server deployment workflows.',
     icon: Terminal,
     color: '#DFFF00',
     actionLabel: 'Configure Deployment',
@@ -255,7 +255,7 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
 
           <div ref={headerDescRef} style={initialStyle} className="mt-2">
             <p className="text-zinc-300 text-sm sm:text-base md:text-lg leading-relaxed inline-block">
-              I'm a 3rd-year Computer Science student at VIT Chennai focusing on Linux server infrastructure, deployment pipelines, and applied AI/ML architectures. I like digging under the hood—from reverse proxies (Nginx, Caddy) and containerization to local LLM fine-tuning and multi-layer defense pipelines—while wrapping them in clean, responsive full-stack interfaces.
+              I'm a 3rd-year CSE student at VIT Chennai. Most of my work sits where systems meet AI: fine-tuning small models until they stay in role, grounding them with RAG, and running them on hardware people actually have, from a CPU-only laptop to a hardened Linux server behind Caddy. I care about the unglamorous parts that make software trustworthy: guardrails, rate limits, tests and clean deployments. I'm also Vice Chairperson of the Zero Bugs Club at VIT Chennai, where I've organised tech events with 170+ participants.
             </p>
           </div>
         </div>

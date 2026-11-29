@@ -34,7 +34,6 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
   // Stat / Label Scramble Target Refs
   const academicYearRef = useRef<HTMLSpanElement>(null);
   const statusPillRef = useRef<HTMLSpanElement>(null);
-  const verifiedBadgeRef = useRef<HTMLSpanElement>(null);
 
   // Pool-managed autonomous cursor choreographer
   const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
@@ -166,22 +165,6 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
               isMobile,
             });
 
-            if (verifiedBadgeRef.current) {
-              tl.to(
-                verifiedBadgeRef.current,
-                {
-                  scrambleText: {
-                    text: 'Direct Email',
-                    chars: '0123456789ABCDEF!<>-_/[]{}',
-                    speed: 0.5,
-                  },
-                  duration: 0.65,
-                  ease: 'none',
-                },
-                '-=0.2'
-              );
-            }
-
             if (statusPillRef.current) {
               tl.to(
                 statusPillRef.current,
@@ -216,7 +199,6 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
 
             const fullReset = () => {
               reset();
-              if (verifiedBadgeRef.current) verifiedBadgeRef.current.textContent = 'Direct Email';
               if (statusPillRef.current) statusPillRef.current.textContent = 'Status: Available for Internships';
               if (academicYearRef.current) academicYearRef.current.textContent = '3rd Year (Class of 2028)';
             };
@@ -410,19 +392,13 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
             </div>
           </div>
 
-          {/* RIGHT COLUMN (7 Cols): Direct Message Composer Card */}
+          {/* RIGHT COLUMN (7 Cols): Message Composer Card */}
           <div ref={composerCardRef} style={initialStyle} className="lg:col-span-7">
             <div className="relative p-6 sm:p-8 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border shadow-2xl overflow-hidden h-full flex flex-col justify-between gap-6">
               
               {/* CARD HEADER */}
-              <div className="flex items-center justify-between pb-4 border-b border-kiwi-border/60">
-                <div>
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-kiwi">Direct Message</span>
-                  <h3 className="text-xl font-bold text-white tracking-tight">Send a Message</h3>
-                </div>
-                <span ref={verifiedBadgeRef} className="px-2 py-0.5 text-[11px] font-mono rounded bg-black/80 border border-zinc-800 text-zinc-400">
-                  Direct Email
-                </span>
+              <div className="pb-4 border-b border-kiwi-border/60">
+                <h3 className="text-xl font-bold text-white tracking-tight">Send a Message</h3>
               </div>
 
               {/* INPUT FORM FIELDS */}
@@ -489,12 +465,6 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
                     <span>Open in Email App</span>
                     <Send size={15} />
                   </button>
-
-                  {!dispatched && (
-                    <span className="hidden sm:block text-[11px] font-mono text-zinc-500 text-right">
-                      No mail app? Copy my email address instead.
-                    </span>
-                  )}
 
                   {dispatched && (
                     <span className="text-xs font-mono text-kiwi flex items-center gap-1.5 animate-pulse">

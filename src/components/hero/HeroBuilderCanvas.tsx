@@ -275,7 +275,7 @@ export const HeroBuilderCanvas: React.FC<HeroBuilderCanvasProps> = ({
                 style={initialStyle}
                 className="text-zinc-300 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl font-normal inline-block"
               >
-                Hey, <span className="text-kiwi selection:bg-white selection:text-black">I'm Kishal</span>, a 3rd-year CS student at VIT Chennai. I fine-tune role-locked local LLMs that answer in under 2s on a CPU, secured and deployed VIT Chennai's official BookFair portal for 400+ users, and build Linux tooling that runs entirely on my own machine.
+                Hey, <span className="text-kiwi selection:bg-white selection:text-black">I'm Kishal</span>. I build local AI that stays on-task, and the infrastructure that keeps it running.
               </p>
             </div>
           </div>

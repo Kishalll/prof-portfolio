@@ -47,7 +47,7 @@ const SKILL_TRAYS: SkillTrayData[] = [
   {
     id: 'devops-tray',
     title: 'Systems Deployment & DevOps',
-    description: 'Reverse proxy routing (Nginx, Caddy), containerization, serverless edge functions, and deployment pipelines.',
+    description: 'Reverse proxy routing, containerization, serverless edge functions, and deployment pipelines.',
     skills: ['Nginx', 'Caddy', 'Docker', 'Linux Server', 'Cloudflare Workers & D1', 'PostgreSQL', 'SQLite', 'AWS (EC2)', 'Playwright'],
     icon: Server,
     color: '#FFFF00',
