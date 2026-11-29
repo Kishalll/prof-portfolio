@@ -46,7 +46,7 @@ const PILLARS_DATA = [
 
 export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
   const containerRef = useRef<HTMLElement>(null);
-  const { isMobile, prefersReducedMotion, rebuildOnReentry } = useChoreographer();
+  const { isMobile, skipBuild, rebuildOnReentry } = useChoreographer();
 
   // Content Element Refs
   const headerTitleRef = useRef<HTMLHeadingElement>(null);
@@ -62,10 +62,10 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
   // Pool-managed autonomous cursor choreographer
   const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
 
-  const initialStyle = prefersReducedMotion ? undefined : { opacity: 0, visibility: 'hidden' as const };
+  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
   useLayoutEffect(() => {
-    if (prefersReducedMotion) return;
+    if (skipBuild) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -85,7 +85,7 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
     }, container);
 
     return () => ctx.revert();
-  }, [buildKey, prefersReducedMotion]);
+  }, [buildKey, skipBuild]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -104,7 +104,7 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
           ...pillarRefs.map((r) => r.current),
         ].filter(Boolean) as HTMLElement[];
 
-        if (prefersReducedMotion) {
+        if (skipBuild) {
           gsap.set(allContentElements, { autoAlpha: 1, y: 0, scale: 1 });
           return;
         }
@@ -218,12 +218,12 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
       releaseAll();
       ctx.revert();
     };
-  }, [buildKey, prefersReducedMotion, isMobile, rebuildOnReentry]);
+  }, [buildKey, skipBuild, isMobile, rebuildOnReentry]);
 
   return (
     <section 
       ref={containerRef}
-      className="relative pt-4 pb-8 sm:pt-6 sm:pb-12 min-h-[480px] w-full scroll-mt-16" 
+      className="relative pt-2 pb-4 sm:pt-4 sm:pb-6 w-full scroll-mt-16" 
       id="about"
     >
       {/* 1. GUIDELINES OVERLAY LAYER */}
@@ -242,18 +242,18 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
       <div className="flex flex-col gap-8 relative z-10">
         
         {/* HEADER & BIO SUMMARY */}
-        <div className="space-y-3 max-w-3xl min-h-[140px]">
+        <div className="space-y-3 max-w-3xl">
           <h2 
             ref={headerTitleRef}
             style={initialStyle}
-            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight font-sans inline-block"
+            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-kiwi via-kiwi-yellow to-kiwi-chartreuse">
               Bridging Low-Level Systems with Practical AI Engineering
             </span>
           </h2>
 
-          <div ref={headerDescRef} style={initialStyle} className="mt-2 min-h-[50px]">
+          <div ref={headerDescRef} style={initialStyle} className="mt-2">
             <p className="text-zinc-300 text-sm sm:text-base md:text-lg leading-relaxed inline-block">
               I'm a 3rd-year Computer Science student at VIT Chennai focusing on Linux server infrastructure, deployment pipelines, and applied AI/ML architectures. I like digging under the hood—from reverse proxies (Nginx, Caddy) and containerization to local LLM fine-tuning and multi-layer defense pipelines—while wrapping them in clean, responsive full-stack interfaces.
             </p>
@@ -261,7 +261,7 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
         </div>
 
         {/* THE 3 CONTENT PILLAR BOXES */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 min-h-[160px]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           {PILLARS_DATA.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
@@ -269,7 +269,7 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
                 key={pillar.id}
                 ref={pillarRefs[idx]}
                 style={initialStyle}
-                className="relative p-5 rounded-xl bg-kiwi-surface/80 border border-kiwi-border hover:border-kiwi/40 transition-colors flex flex-col justify-between gap-3 shadow-lg min-h-[160px] group"
+                className="relative p-5 rounded-xl bg-kiwi-surface/80 border border-kiwi-border hover:border-kiwi/40 transition-colors flex flex-col gap-3 shadow-lg group"
               >
                 <div className="flex items-center justify-between text-xs font-mono">
                   <div className="flex items-center gap-1.5 font-semibold" style={{ color: pillar.color }}>

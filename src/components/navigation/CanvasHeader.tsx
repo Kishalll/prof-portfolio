@@ -20,7 +20,7 @@ const NAV_ITEMS = [
 const NAV_IDS = NAV_ITEMS.map((i) => i.id);
 
 export const CanvasHeader: React.FC<CanvasHeaderProps> = ({ buildKey = 0 }) => {
-  const { prefersReducedMotion, isMobile } = useChoreographer();
+  const { skipBuild, isMobile } = useChoreographer();
 
   const headerRef = useRef<HTMLElement>(null);
   const innerBarRef = useRef<HTMLDivElement>(null);
@@ -34,11 +34,11 @@ export const CanvasHeader: React.FC<CanvasHeaderProps> = ({ buildKey = 0 }) => {
   // Scroll-spy: which section the visitor is currently in (highlighted in the nav)
   const activeId = useActiveSection(NAV_IDS);
 
-  const initialStyle = prefersReducedMotion ? undefined : { opacity: 0, visibility: 'hidden' as const };
+  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
   // Hide header items before paint to prevent flashing
   useLayoutEffect(() => {
-    if (prefersReducedMotion) return;
+    if (skipBuild) return;
     const headerEl = headerRef.current;
     if (!headerEl) return;
 
@@ -53,7 +53,7 @@ export const CanvasHeader: React.FC<CanvasHeaderProps> = ({ buildKey = 0 }) => {
     }, headerEl);
 
     return () => ctx.revert();
-  }, [buildKey, prefersReducedMotion]);
+  }, [buildKey, skipBuild]);
 
   useEffect(() => {
     const headerEl = headerRef.current;
@@ -67,8 +67,10 @@ export const CanvasHeader: React.FC<CanvasHeaderProps> = ({ buildKey = 0 }) => {
         await waitForFontsAndLayout();
         if (isCancelled || !headerEl || !innerBar) return;
 
-        if (prefersReducedMotion) {
+        if (skipBuild) {
           gsap.set([brandRef.current, navRef.current, actionsRef.current].filter(Boolean), { autoAlpha: 1 });
+          // Links may still be hidden by an interrupted build (skip pressed mid-intro)
+          if (navRef.current) gsap.set(Array.from(navRef.current.children), { autoAlpha: 1 });
           if (boxRef.current) gsap.set(boxRef.current, { autoAlpha: 0 });
           if (cursorRef.current) gsap.set(cursorRef.current, { autoAlpha: 0 });
           return;
@@ -163,7 +165,7 @@ export const CanvasHeader: React.FC<CanvasHeaderProps> = ({ buildKey = 0 }) => {
       swarm.handBackByCursorEls([cursorRef.current]);
       ctx.revert();
     };
-  }, [buildKey, prefersReducedMotion, isMobile]);
+  }, [buildKey, skipBuild, isMobile]);
 
   return (
     <header 

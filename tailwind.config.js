@@ -19,9 +19,12 @@ export default {
           borderBright: '#3A4423',
           muted: '#8E9A76',   // Technical Sage Muted
         },
+        // Second accent: systems / structure (matches the selection-box blue)
+        ice: '#0D99FF',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       boxShadow: {
@@ -32,6 +35,12 @@ export default {
       backgroundImage: {
         'dot-matrix': 'radial-gradient(#202516 1.2px, transparent 1.2px)',
         'dot-matrix-dense': 'radial-gradient(#252D19 1px, transparent 1px)',
+      },
+      keyframes: {
+        'pipe-flow': { from: { left: '0%' }, to: { left: '100%' } },
+      },
+      animation: {
+        'pipe-flow': 'pipe-flow 2.4s linear infinite',
       },
       backgroundSize: {
         'dot-grid': '20px 20px',

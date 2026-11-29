@@ -41,6 +41,15 @@ export const SwarmLayer: React.FC = () => {
     swarm.setReducedMotion(prefersReducedMotion);
   }, [prefersReducedMotion]);
 
+  // No hovering pointer (phones/tablets): arrows fade after building instead of parking on the text
+  useLayoutEffect(() => {
+    const mq = window.matchMedia('(hover: none), (pointer: coarse)');
+    const apply = () => swarm.setTouchMode(mq.matches);
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
+
   useLayoutEffect(() => {
     swarm.setAgents(personaPool);
     personaPool.forEach((_, i) => {

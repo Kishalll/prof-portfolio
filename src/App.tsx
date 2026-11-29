@@ -13,10 +13,11 @@ import { ChoreographerProvider, useChoreographer } from './animation/Choreograph
 
 function PortfolioAppContent() {
   useLenis();
-  const { replayKey } = useChoreographer();
+  const { replayKey, canSkipIntro } = useChoreographer();
 
   return (
-    <div className="relative min-h-screen bg-black text-white font-sans selection:bg-kiwi selection:text-black">
+    // overflow-x-clip (not hidden) so build overlays never cause sideways scroll and sticky still works
+    <div className="relative min-h-screen overflow-x-clip bg-black text-white font-sans selection:bg-kiwi selection:text-black">
       {/* The visitor's own cursor (replaces the native pointer on mouse devices) */}
       <VisitorCursor />
 
@@ -38,6 +39,13 @@ function PortfolioAppContent() {
         aria-hidden="true"
       />
 
+      {/* Intro skip hint: visible only while the first build runs */}
+      {canSkipIntro && (
+        <div className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none font-mono text-[11px] text-zinc-400 bg-black/70 border border-zinc-800 rounded-full px-3 py-1.5 backdrop-blur">
+          {window.matchMedia('(hover: none)').matches ? 'Tap to skip intro' : 'Click or press any key to skip intro'}
+        </div>
+      )}
+
       {/* TOP NAVIGATION */}
       <CanvasHeader buildKey={replayKey} />
 
@@ -45,7 +53,7 @@ function PortfolioAppContent() {
       <BottomTabBar />
 
       {/* MAIN CANVAS BODY */}
-      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 flex flex-col gap-10 pt-6 pb-8 md:py-8">
+      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 flex flex-col gap-8 pt-6 pb-2 md:pt-8 md:pb-2">
         {/* HERO SECTION */}
         <HeroBuilderCanvas 
           key={`hero-${replayKey}`}
@@ -78,7 +86,7 @@ function PortfolioAppContent() {
       </main>
 
       {/* FOOTER */}
-      <footer className="border-t border-kiwi-border/60 pt-8 pb-28 md:pb-8 px-6 text-center text-xs font-mono text-zinc-500 mt-12 md:mt-16">
+      <footer className="border-t border-kiwi-border/60 pt-6 pb-28 md:pb-6 px-6 text-center text-xs font-mono text-zinc-500 mt-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <span>&copy; {new Date().getFullYear()} Kishal P</span>
           <div className="flex items-center gap-4">

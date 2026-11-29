@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useSpring } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 
 /**
  * The visitor's own cursor.
@@ -18,9 +18,8 @@ export const VisitorCursor = () => {
   const [isPressed, setIsPressed] = useState(false);
   const [isOverField, setIsOverField] = useState(false);
   const visibleRef = useRef(false);
-
-  const mouseX = useSpring(0, { damping: 30, stiffness: 400 });
-  const mouseY = useSpring(0, { damping: 30, stiffness: 400 });
+  const elRef = useRef<HTMLDivElement>(null);
+  const pos = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     // Only for real mouse / trackpad pointers
@@ -29,14 +28,13 @@ export const VisitorCursor = () => {
     let firstMove = true;
 
     const handleMouseMove = (e: MouseEvent) => {
+      pos.current = { x: e.clientX, y: e.clientY };
       if (firstMove) {
-        // Start at the pointer instead of springing in from the corner
-        mouseX.jump(e.clientX);
-        mouseY.jump(e.clientY);
+        // Start at the pointer instead of gliding in from the corner
+        if (elRef.current) gsap.set(elRef.current, pos.current);
         firstMove = false;
-      } else {
-        mouseX.set(e.clientX);
-        mouseY.set(e.clientY);
+      } else if (elRef.current) {
+        gsap.to(elRef.current, { ...pos.current, duration: 0.12, ease: 'power3.out', overwrite: 'auto' });
       }
       if (!visibleRef.current) {
         visibleRef.current = true;
@@ -68,18 +66,22 @@ export const VisitorCursor = () => {
       window.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
-  }, [mouseX, mouseY]);
+  }, []);
+
+  // Element mounts on first move: place it at the pointer before paint
+  useLayoutEffect(() => {
+    if (isVisible && elRef.current) gsap.set(elRef.current, pos.current);
+  }, [isVisible]);
 
   if (!isVisible) return null;
 
   return (
-    <motion.div
+    <div
+      ref={elRef}
       className="fixed top-0 left-0 pointer-events-none z-50 select-none"
       style={{
-        x: mouseX,
-        y: mouseY,
-        translateX: '-2px',
-        translateY: '-2px',
+        marginLeft: '-2px',
+        marginTop: '-2px',
         opacity: isOverField ? 0 : 1,
       }}
       aria-hidden="true"
@@ -100,6 +102,6 @@ export const VisitorCursor = () => {
           strokeLinejoin="round"
         />
       </svg>
-    </motion.div>
+    </div>
   );
 };

@@ -32,6 +32,45 @@ export const ChoreographerProvider: React.FC<ChoreographerProviderProps> = ({
     return false;
   });
 
+  // Build animation plays once per tab session; a click or key press skips it.
+  const [buildSkipped, setBuildSkipped] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('introSeen') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  // Skipping is only offered while the first build is running
+  const [skipWindowOpen, setSkipWindowOpen] = useState(!buildSkipped);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('introSeen', '1');
+    } catch {
+      // storage blocked: intro just plays every load
+    }
+  }, []);
+
+  useEffect(() => {
+    if (buildSkipped || !skipWindowOpen) return;
+    // shortcut: fixed window instead of tracking when every section finished building
+    const timer = setTimeout(() => setSkipWindowOpen(false), 9000);
+    const skip = (e: Event) => {
+      // Modifier shortcuts (ctrl+c, cmd+tab...) shouldn't count as "skip"
+      if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey || e.altKey)) return;
+      setBuildSkipped(true);
+      setSkipWindowOpen(false);
+    };
+    window.addEventListener('pointerdown', skip);
+    window.addEventListener('keydown', skip);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown', skip);
+      window.removeEventListener('keydown', skip);
+    };
+  }, [buildSkipped, skipWindowOpen]);
+
   const isMobileRef = useRef(isMobile);
   isMobileRef.current = isMobile;
 
@@ -74,6 +113,8 @@ export const ChoreographerProvider: React.FC<ChoreographerProviderProps> = ({
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    setBuildSkipped(false);
+    setSkipWindowOpen(true);
     setReplayKey((prev) => prev + 1);
 
     setTimeout(() => {
@@ -91,6 +132,8 @@ export const ChoreographerProvider: React.FC<ChoreographerProviderProps> = ({
     rebuildOnReentry,
     isMobile,
     prefersReducedMotion,
+    skipBuild: prefersReducedMotion || buildSkipped,
+    canSkipIntro: skipWindowOpen && !prefersReducedMotion,
     personaPool: activePersonaPool,
   };
 

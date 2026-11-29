@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { 
-  ArrowUpRight, 
+  ArrowUpRight,
+  FileText, 
   Github
 } from 'lucide-react';
 import { gsap, ScrollTrigger, waitForFontsAndLayout } from '../../animation/motionUtils';
@@ -20,7 +21,7 @@ export const HeroBuilderCanvas: React.FC<HeroBuilderCanvasProps> = ({
   buildKey = 0,
 }) => {
   const containerRef = useRef<HTMLElement>(null);
-  const { isMobile, prefersReducedMotion, rebuildOnReentry } = useChoreographer();
+  const { isMobile, skipBuild, rebuildOnReentry } = useChoreographer();
 
   // Leaf Target Element Refs
   const headlineRef = useRef<HTMLHeadingElement>(null);
@@ -38,11 +39,11 @@ export const HeroBuilderCanvas: React.FC<HeroBuilderCanvasProps> = ({
   // Pool-managed autonomous cursor choreographer
   const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
 
-  const initialStyle = prefersReducedMotion ? undefined : { opacity: 0, visibility: 'hidden' as const };
+  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
   // Synchronous hide before paint (stops the flash completely)
   useLayoutEffect(() => {
-    if (prefersReducedMotion) return;
+    if (skipBuild) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -64,7 +65,7 @@ export const HeroBuilderCanvas: React.FC<HeroBuilderCanvasProps> = ({
     }, container);
 
     return () => ctx.revert();
-  }, [buildKey, prefersReducedMotion]);
+  }, [buildKey, skipBuild]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -88,7 +89,7 @@ export const HeroBuilderCanvas: React.FC<HeroBuilderCanvasProps> = ({
         ].filter(Boolean) as HTMLElement[];
 
         // Handle prefers-reduced-motion: reveal all content immediately with zero overlays
-        if (prefersReducedMotion) {
+        if (skipBuild) {
           gsap.set(leafTargets, { autoAlpha: 1, y: 0, scale: 1 });
           return;
         }
@@ -230,7 +231,7 @@ export const HeroBuilderCanvas: React.FC<HeroBuilderCanvasProps> = ({
       releaseAll();
       ctx.revert();
     };
-  }, [buildKey, prefersReducedMotion, isMobile, rebuildOnReentry]);
+  }, [buildKey, skipBuild, isMobile, rebuildOnReentry]);
 
   return (
     <section 
@@ -263,9 +264,9 @@ export const HeroBuilderCanvas: React.FC<HeroBuilderCanvasProps> = ({
             <h1 
               ref={headlineRef}
               style={initialStyle}
-              className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white leading-[1.08] font-sans inline-block"
+              className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white leading-[1.05] inline-block"
             >
-              Systems &amp; Applied AI Engineer
+              Systems &amp; <span className="text-ice">Applied AI</span> Engineer
             </h1>
 
             <div className="mt-4 min-h-[60px]">
@@ -274,7 +275,7 @@ export const HeroBuilderCanvas: React.FC<HeroBuilderCanvasProps> = ({
                 style={initialStyle}
                 className="text-zinc-300 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl font-normal inline-block"
               >
-                Hey, <span className="text-kiwi selection:bg-white selection:text-black">I'm Kishal</span>. I build low-level system tooling, production deployments, and applied AI/ML pipelines. Passionate about Linux server infrastructure, local LLM orchestration, and crafting intuitive software that solves real problems.
+                Hey, <span className="text-kiwi selection:bg-white selection:text-black">I'm Kishal</span>, a 3rd-year CS student at VIT Chennai. I fine-tune role-locked local LLMs that answer in under 2s on a CPU, secured and deployed VIT Chennai's official BookFair portal for 400+ users, and build Linux tooling that runs entirely on my own machine.
               </p>
             </div>
           </div>
@@ -304,6 +305,19 @@ export const HeroBuilderCanvas: React.FC<HeroBuilderCanvasProps> = ({
             >
               <Github size={15} className="text-zinc-400" />
               <span>github.com/Kishalll</span>
+            </a>
+          </div>
+
+          {/* Resume */}
+          <div className="relative inline-flex">
+            <a
+              href="/Resume-Kishal.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-black/80 border border-kiwi-border text-white text-xs font-medium hover:border-kiwi/50 hover:bg-kiwi-surface transition-all"
+            >
+              <FileText size={15} className="text-zinc-400" />
+              <span>Resume</span>
             </a>
           </div>
 

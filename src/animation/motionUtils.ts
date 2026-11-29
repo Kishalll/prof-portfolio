@@ -7,6 +7,8 @@ import { swarm } from './swarm';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin, SplitText, MotionPathPlugin);
+  // Plays every build faster without retuning each tween
+  gsap.globalTimeline.timeScale(1.8);
 }
 
 export { gsap, ScrollTrigger, ScrambleTextPlugin, SplitText, MotionPathPlugin };

@@ -21,7 +21,7 @@ interface ContactCanvasProps {
 
 export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) => {
   const containerRef = useRef<HTMLElement>(null);
-  const { isMobile, prefersReducedMotion, rebuildOnReentry } = useChoreographer();
+  const { isMobile, skipBuild, rebuildOnReentry } = useChoreographer();
 
   // Header Elements
   const headerTitleRef = useRef<HTMLHeadingElement>(null);
@@ -39,10 +39,10 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
   // Pool-managed autonomous cursor choreographer
   const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
 
-  const initialStyle = prefersReducedMotion ? undefined : { opacity: 0, visibility: 'hidden' as const };
+  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
   useLayoutEffect(() => {
-    if (prefersReducedMotion) return;
+    if (skipBuild) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -63,7 +63,7 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
     }, container);
 
     return () => ctx.revert();
-  }, [buildKey, prefersReducedMotion]);
+  }, [buildKey, skipBuild]);
 
   // Interactive Form State
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -93,7 +93,7 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
           composerCardRef.current,
         ].filter(Boolean) as HTMLElement[];
 
-        if (prefersReducedMotion) {
+        if (skipBuild) {
           gsap.set(allContentElements, { autoAlpha: 1, y: 0, scale: 1 });
           return;
         }
@@ -256,7 +256,7 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
       releaseAll();
       ctx.revert();
     };
-  }, [buildKey, prefersReducedMotion, isMobile, rebuildOnReentry]);
+  }, [buildKey, skipBuild, isMobile, rebuildOnReentry]);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText('kishal2007@gmail.com');
@@ -282,7 +282,7 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
   return (
     <section 
       ref={containerRef}
-      className="relative pt-4 pb-16 sm:pt-6 sm:pb-20 min-h-[600px] w-full scroll-mt-16" 
+      className="relative pt-2 pb-2 sm:pt-4 sm:pb-4 w-full scroll-mt-16" 
       id="contact"
     >
       {/* 1. GUIDELINES OVERLAY LAYER */}
@@ -295,14 +295,14 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
       <ChoreographerLayer agents={agents} />
 
       {/* 4. MAIN CONTENT DOM (Kept in layout; measured then revealed) */}
-      <div className="flex flex-col gap-10 relative z-10">
+      <div className="flex flex-col gap-8 relative z-10">
         
         {/* SECTION HEADER */}
-        <div className="space-y-3 max-w-3xl min-h-[100px]">
+        <div className="space-y-3 max-w-3xl">
           <h2 
             ref={headerTitleRef}
             style={initialStyle}
-            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight font-sans inline-block"
+            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             Let's Connect &amp; Build Together
           </h2>
@@ -429,24 +429,26 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
               <form onSubmit={handleSendMessage} className="space-y-4 relative">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-zinc-300 block">Your Name</label>
+                    <label htmlFor="contact-name" className="text-xs font-mono text-zinc-300 block">Your Name</label>
                     <input 
                       type="text"
                       required
                       placeholder="Alex Vance"
-                      value={formData.name}
+                      id="contact-name"
+                    value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-black/80 border border-zinc-800 text-white placeholder-zinc-600 text-base sm:text-sm font-sans focus:outline-none focus:border-kiwi transition-colors"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-zinc-300 block">Your Email</label>
+                    <label htmlFor="contact-email" className="text-xs font-mono text-zinc-300 block">Your Email</label>
                     <input 
                       type="email"
                       required
                       placeholder="alex@company.com"
-                      value={formData.email}
+                      id="contact-email"
+                    value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-black/80 border border-zinc-800 text-white placeholder-zinc-600 text-base sm:text-sm font-sans focus:outline-none focus:border-kiwi transition-colors"
                     />
@@ -454,10 +456,11 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono text-zinc-300 block">Subject</label>
+                  <label htmlFor="contact-subject" className="text-xs font-mono text-zinc-300 block">Subject</label>
                   <input 
                     type="text"
                     placeholder="Project Inquiry / Engineering Role"
+                    id="contact-subject"
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-black/80 border border-zinc-800 text-white placeholder-zinc-600 text-base sm:text-sm font-sans focus:outline-none focus:border-kiwi transition-colors"
@@ -465,11 +468,12 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono text-zinc-300 block">Message</label>
+                  <label htmlFor="contact-message" className="text-xs font-mono text-zinc-300 block">Message</label>
                   <textarea 
                     required
                     rows={4}
                     placeholder="Tell me about your project, timeline, or engineering opportunity..."
+                    id="contact-message"
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-black/80 border border-zinc-800 text-white placeholder-zinc-600 text-base sm:text-sm font-sans focus:outline-none focus:border-kiwi transition-colors resize-none"
@@ -480,11 +484,17 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
                 <div className="pt-2 flex items-center justify-between gap-4 relative">
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-6 py-3 rounded-xl bg-kiwi text-black font-semibold text-sm min-h-12 sm:min-h-0 hover:bg-yellow transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-kiwi/20 cursor-pointer"
+                    className="w-full sm:w-auto px-6 py-3 rounded-xl bg-kiwi text-black font-semibold text-sm whitespace-nowrap min-h-12 sm:min-h-0 hover:bg-yellow transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-kiwi/20 cursor-pointer"
                   >
-                    <span>Send Message</span>
+                    <span>Open in Email App</span>
                     <Send size={15} />
                   </button>
+
+                  {!dispatched && (
+                    <span className="hidden sm:block text-[11px] font-mono text-zinc-500 text-right">
+                      No mail app? Copy my email address instead.
+                    </span>
+                  )}
 
                   {dispatched && (
                     <span className="text-xs font-mono text-kiwi flex items-center gap-1.5 animate-pulse">

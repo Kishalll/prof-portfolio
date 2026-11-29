@@ -48,16 +48,16 @@ const SKILL_TRAYS: SkillTrayData[] = [
     id: 'devops-tray',
     title: 'Systems Deployment & DevOps',
     description: 'Reverse proxy routing (Nginx, Caddy), containerization, serverless edge functions, and deployment pipelines.',
-    skills: ['Nginx', 'Caddy', 'Docker', 'Linux Server', 'Cloudflare Workers & D1', 'SQLite', 'AWS', 'REST APIs', 'Server-Sent Events (SSE)'],
+    skills: ['Nginx', 'Caddy', 'Docker', 'Linux Server', 'Cloudflare Workers & D1', 'PostgreSQL', 'SQLite', 'AWS (EC2)', 'Playwright'],
     icon: Server,
     color: '#FFFF00',
     actionLabel: 'Verify Deployment',
   },
   {
     id: 'frontend-tray',
-    title: 'Frontend & Mobile Applications',
-    description: 'Cross-platform mobile apps and responsive web interfaces built with modern reactive component frameworks.',
-    skills: ['React.js', 'React Native', 'Next.js', 'Vite', 'Expo', 'Tailwind CSS', 'Redux Toolkit', 'Framer Motion'],
+    title: 'Full-Stack & Mobile',
+    description: 'Web and mobile apps end to end: React front ends, Node.js APIs and real-time streaming.',
+    skills: ['React.js', 'React Native', 'Next.js', 'Vite', 'Expo', 'Tailwind CSS', 'Node.js / Express', 'REST APIs', 'SSE / WebSockets'],
     icon: Layout,
     color: '#CCFF00',
     actionLabel: 'Render Client Tree',
@@ -66,7 +66,7 @@ const SKILL_TRAYS: SkillTrayData[] = [
 
 export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
   const containerRef = useRef<HTMLElement>(null);
-  const { isMobile, prefersReducedMotion, rebuildOnReentry } = useChoreographer();
+  const { isMobile, skipBuild, rebuildOnReentry } = useChoreographer();
 
   // Header Elements
   const headerTitleRef = useRef<HTMLHeadingElement>(null);
@@ -83,10 +83,10 @@ export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
   // Pool-managed autonomous cursor choreographer
   const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
 
-  const initialStyle = prefersReducedMotion ? undefined : { opacity: 0, visibility: 'hidden' as const };
+  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
   useLayoutEffect(() => {
-    if (prefersReducedMotion) return;
+    if (skipBuild) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -106,7 +106,7 @@ export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
     }, container);
 
     return () => ctx.revert();
-  }, [buildKey, prefersReducedMotion]);
+  }, [buildKey, skipBuild]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -125,7 +125,7 @@ export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
           ...trayRefs.map((r) => r.current),
         ].filter(Boolean) as HTMLElement[];
 
-        if (prefersReducedMotion) {
+        if (skipBuild) {
           gsap.set(allContentElements, { autoAlpha: 1, y: 0, scale: 1 });
           return;
         }
@@ -219,12 +219,12 @@ export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
       releaseAll();
       ctx.revert();
     };
-  }, [buildKey, prefersReducedMotion, isMobile, rebuildOnReentry]);
+  }, [buildKey, skipBuild, isMobile, rebuildOnReentry]);
 
   return (
     <section 
       ref={containerRef}
-      className="relative pt-4 pb-10 sm:pt-6 sm:pb-14 min-h-[600px] w-full scroll-mt-16" 
+      className="relative pt-2 pb-4 sm:pt-4 sm:pb-6 w-full scroll-mt-16" 
       id="skills"
     >
       {/* 1. GUIDELINES OVERLAY LAYER */}
@@ -240,11 +240,11 @@ export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
       <div className="flex flex-col gap-8 relative z-10">
         
         {/* SECTION HEADER */}
-        <div className="space-y-3 max-w-3xl min-h-[100px]">
+        <div className="space-y-3 max-w-3xl">
           <h2 
             ref={headerTitleRef}
             style={initialStyle}
-            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight font-sans inline-block"
+            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             Technologies &amp; Tools
           </h2>
@@ -267,9 +267,9 @@ export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
                 key={tray.id}
                 ref={trayRefs[idx]}
                 style={initialStyle}
-                className="relative min-h-[260px]"
+                className="relative"
               >
-                <div className="relative p-6 sm:p-7 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-all duration-300 flex flex-col justify-between gap-5 shadow-xl overflow-hidden h-full group">
+                <div className="relative p-6 sm:p-7 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-all duration-300 flex flex-col gap-4 shadow-xl overflow-hidden h-full group">
                   
                   {/* TRAY HEADER */}
                   <div className="flex items-start gap-4">
@@ -288,14 +288,14 @@ export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
                   </div>
 
                   {/* TRAY SPEC */}
-                  <div className="min-h-[40px]">
+                  <div>
                     <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-normal">
                       {tray.description}
                     </p>
                   </div>
 
                   {/* AUTO-LAYOUT SKILL PILLS */}
-                  <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-kiwi-border/60 relative min-h-[50px]">
+                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 border-t border-kiwi-border/60 relative">
                     {tray.skills.map((skill) => (
                       <span 
                         key={skill}

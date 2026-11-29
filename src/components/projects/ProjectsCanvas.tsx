@@ -1,14 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { 
   Github, 
-  ShieldCheck, 
-  Cpu, 
-  Terminal, 
-  Gamepad2, 
-  Chrome, 
-  ChevronDown,
   ExternalLink,
-  Bot
 } from 'lucide-react';
 import { gsap, ScrollTrigger, waitForFontsAndLayout } from '../../animation/motionUtils';
 import { buildText, buildBlock, createTargetTrigger } from '../../animation/builders';
@@ -24,18 +17,20 @@ interface ProjectData {
   id: string;
   name: string;
   tagline: string;
-  /** Full paragraph, shown on desktop */
-  description: string;
-  /** Phone view, collapsed: a short, complete overview */
+  /** One or two sentences: the only paragraph on the card */
   overview: string;
-  /** Phone view, expanded: the detailed write-up (shares no sentences with `overview`) */
+  /** Pipeline stages: short label on the node, text shown when the stage is active */
   details: { label: string; text: string }[];
+  /** Key features: short bold title + one sentence */
+  features?: { title: string; text: string }[];
+  /** Headline numbers shown as stat tiles */
+  metrics?: { value: string; label: string }[];
   tech: string[];
-  link: string;
+  link?: string;
   isExternal?: boolean;
-  icon: React.ElementType;
+  /** Button text for external links (defaults to "Web Store") */
+  linkLabel?: string;
   span?: string;
-  accentColor: string;
   actionLabel: string;
 }
 
@@ -43,191 +38,276 @@ const PROJECTS_DATA: ProjectData[] = [
   {
     id: 'ai-trains-ai',
     name: 'AI-Trains-AI',
-    tagline: 'Role-Locked AI Assistant Framework with Synthetic Training & 4-Layer Guardrails',
-    description: 'Framework for building, fine-tuning, evaluating, and deploying role-locked AI assistants where AI teaches AI. Features synthetic dataset generation via teacher models, CPU/CUDA LoRA fine-tuning (PyTorch/PEFT) on Qwen2.5, persistent ChromaDB RAG grounding, a 4-layer defense pipeline (input guardrails, regional script detection, jailbreak filters, output sanitization), and a FastAPI streaming server.',
-    overview: "Builds AI assistants that stay within a fixed role. One model creates the training data for another, and a four-stage safety pipeline screens what goes in and what comes out.",
+    tagline: 'Role-Locked AI Assistant Framework: Synthetic Training, Layered Defenses, Local RAG',
+    overview: "Turns small open models (Qwen2.5 1.5B/3B) into assistants locked to a single role. A teacher model writes the training data, LoRA fine-tunes the student, and every message passes a layered defense stack before anything reaches the user.",
     details: [
-      { label: "Training data", text: "Teacher models generate the synthetic dataset the assistant is trained on." },
-      { label: "Fine-tuning", text: "Qwen2.5 is fine-tuned with LoRA using PyTorch and PEFT, on either CPU or CUDA, then evaluated before deployment." },
-      { label: "Grounding", text: "Responses are grounded in a persistent ChromaDB store using retrieval-augmented generation." },
-      { label: "Guardrails", text: "Input guardrails, regional script detection, jailbreak filters and output sanitization make up the four defence layers." },
-      { label: "Serving", text: "A FastAPI server streams responses to the client." },
+      { label: "Guards", text: "Input guardrails reject overlong input, regional scripts, transliterated slang, jailbreak and DAN patterns, and off-topic questions, with an instant refusal that never reaches the model." },
+      { label: "Reflex", text: "A System-1 engine matches the message against embedded intent examples in under 20ms, handling greetings and policy refusals without generating anything." },
+      { label: "Student", text: "The LoRA fine-tuned Qwen2.5 model answers in character, refuses what slipped past the filters, and emits structured tool calls when it needs live data." },
+      { label: "RAG", text: "A per-role ChromaDB store injects matching document chunks under strict distance cut-offs, and the model is told to refuse anything the sources don't support." },
+      { label: "Filter", text: "The output filter redacts system-prompt leaks, replaces made-up phone numbers, and enforces role-specific blocklists." },
+      { label: "Stream", text: "FastAPI streams the answer over SSE. If a tool call is detected, the first pass is held back, the tool runs, and only the final answer streams." },
     ],
-    tech: ['Python', 'PyTorch', 'LoRA/PEFT', 'Ollama', 'ChromaDB', 'FastAPI', 'Qwen2.5', 'Linux CLI'],
+    features: [
+      { title: "Teacher → student training", text: "Teacher models (Ollama, NVIDIA NIM, Gemini, OpenAI) generate QA, refusal and jailbreak examples to train on." },
+      { title: "Hardware-aware fine-tuning", text: "4-bit QLoRA on CUDA GPUs, float32 oneDNN LoRA on CPU to avoid bfloat16 slowdowns." },
+      { title: "KV-cache pre-warming", text: "Documents and prompts are preloaded into Ollama, cutting the first CPU reply from ~8s to under 2s (0.4s on GPU)." },
+      { title: "Built-in pentest suite", text: "Fires 50+ adversarial attack patterns at every defense layer and reports what got through." },
+    ],
+    metrics: [
+      { value: '8s → <2s', label: 'first reply on CPU' },
+      { value: '<20ms', label: 'reflex layer' },
+      { value: '50+', label: 'attacks in pentest suite' },
+    ],
+    tech: ['Python', 'PyTorch', 'LoRA/QLoRA', 'Ollama', 'ChromaDB', 'FastAPI', 'Qwen2.5', 'SQLite'],
     link: 'https://github.com/Kishalll/ai-trains-ai',
-    icon: Bot,
-    span: 'col-span-1',
-    accentColor: '#CCFF00',
+    span: 'md:col-span-2',
     actionLabel: 'Train AI Weights',
+  },
+  {
+    id: 'bookfair',
+    name: 'Official BookFair Portal',
+    tagline: "VIT Chennai's Official Book-Fair Platform: Security, Deployment & Testing",
+    overview: "VIT Chennai's official book-fair platform, used by 400+ students and staff. I owned its security, networking, deployment and testing.",
+    details: [
+      { label: "Edge", text: "Caddy terminates HTTPS and separates a public portal from a campus-only staff portal, with a strict Content Security Policy." },
+      { label: "Bots", text: "Cloudflare Turnstile stops automated sign-ups and form spam." },
+      { label: "Limits", text: "IPv4/IPv6 rate limiting plus defenses against slow-request attacks and Excel zip bombs in uploads." },
+      { label: "Auth", text: "Login lockouts, session timeouts and account-enumeration protection, with every auth event audit-logged." },
+      { label: "Ops", text: "Runs as NSSM services with startup safety checks and nightly PostgreSQL backups." },
+    ],
+    features: [
+      { title: "Tested like an attacker", text: "11 security and end-to-end test files (~5.9K lines) cover load, timing, race conditions and Playwright flows." },
+      { title: "Fails safe", text: "Startup safety checks keep a misconfigured server from booting, and every auth event is audit-logged." },
+    ],
+    metrics: [
+      { value: '400+', label: 'active users' },
+      { value: '2.1K+', label: 'book requests' },
+      { value: '5.9K', label: 'lines of security tests' },
+    ],
+    tech: ['Node.js', 'PostgreSQL', 'Caddy', 'React', 'Cloudflare Turnstile', 'Playwright'],
+    span: 'col-span-1',
+    actionLabel: 'Harden Deployment',
   },
   {
     id: 'hyprpilot',
     name: 'HyprPilot',
-    tagline: 'Local Terminal Assistant for Linux System Automation',
-    description: 'Locally hosted AI assistant for Linux system configuration and environment management, powered by a dense-vector RAG pipeline (FAISS + sentence-transformer embeddings) over curated system docs and configuration files. Automates system setup and terminal workflows with safety guardrails.',
-    overview: "A terminal assistant that runs entirely on your own machine and helps set up and manage a Linux system.",
+    tagline: 'Offline Terminal AI Assistant & Coding Agent for Hyprland',
+    overview: "A fully offline terminal assistant for Hyprland. It answers config questions from real docs and dotfiles, and can safely edit configs, write scripts and run commands.",
     details: [
-      { label: "Knowledge", text: "A dense-vector retrieval pipeline (FAISS with sentence-transformer embeddings) searches curated system docs and configuration files." },
-      { label: "Automation", text: "It uses that context to automate system setup and everyday terminal workflows." },
-      { label: "Safety", text: "Safety guardrails apply to the workflows it automates." },
-      { label: "Runtime", text: "Written in Bash and Python, using a local Ollama model." },
+      { label: "Route", text: "Each query is classified twice, Hyprland or coding (100+ keywords) and question or action, with /agent, /chat, /hypr and /code overrides." },
+      { label: "Retrieve", text: "Hyprland queries pull context from a FAISS index over the Hyprland wiki and HyDE, end-4 and ML4W dotfiles, ranked by source priority." },
+      { label: "Agent", text: "In agent mode a local qwen2.5-coder:3b works through a tool-call loop: read files, write files, run commands, one step at a time." },
+      { label: "Guard", text: "No blind writes: it must look up the window class and read the config before editing, and every write or command waits for your OK." },
+      { label: "Validate", text: "New code is syntax-checked before it runs: Python, C, C++, JavaScript, Go, Rust, Bash, JSON and YAML." },
     ],
-    tech: ['Bash', 'Python', 'Linux CLI', 'FAISS RAG', 'Local Ollama'],
+    features: [
+      { title: "Grounded answers", text: "Replies use real config syntax from curated docs instead of hallucinated options." },
+      { title: "Mode-filtered memory", text: "Agent history never leaks into Q&A mode, and readline history persists across sessions." },
+    ],
+    metrics: [
+      { value: '100%', label: 'offline after setup' },
+      { value: '4', label: 'curated datasets' },
+      { value: '9', label: 'languages syntax-checked' },
+    ],
+    tech: ['Python', 'Bash', 'Ollama', 'FAISS', 'sentence-transformers', 'Linux'],
     link: 'https://github.com/Kishalll/hypr-pilot',
-    icon: Terminal,
     span: 'col-span-1',
-    accentColor: '#DFFF00',
     actionLabel: 'Assemble CLI Agent',
   },
   {
     id: 'threatlens',
     name: 'ThreatLens',
-    tagline: 'Mobile Threat Detection with On-Device AI & Breach Alerts',
-    description: 'React Native mobile security app combining message scam/phishing detection, breach monitoring, and image authenticity checks in one dashboard. Features NVIDIA NIM AI threat detection tuned for fraud patterns, background notification scanning across WhatsApp/SMS/Telegram, breach alerts (XposedOrNot, LeakCheck), DCT watermarking, and a Cloudflare Workers backend.',
-    overview: "A mobile security app that brings scam detection, data-breach monitoring and image authenticity checks into one dashboard.",
+    tagline: 'Cryptographic Image Verification, AI Scam Detection & Breach Alerts',
+    overview: "An Android safety app that proves whether a photo was edited and who signed it, scans incoming messages for scams, and watches for your accounts in data breaches.",
     details: [
-      { label: "Scam detection", text: "An NVIDIA NIM model tuned for fraud patterns checks messages for scam and phishing attempts." },
-      { label: "Background scanning", text: "Notifications from WhatsApp, SMS and Telegram are scanned in the background." },
-      { label: "Breach alerts", text: "Alerts are powered by XposedOrNot and LeakCheck." },
-      { label: "Image checks", text: "Image authenticity is verified using DCT watermarking." },
-      { label: "Architecture", text: "A React Native and Expo app with a Cloudflare Workers backend." },
+      { label: "Identity", text: "On first launch the phone creates a P-256 ECDSA key pair, and a Cloudflare Workers + D1 registry issues it a device certificate, like HTTPS but for phones." },
+      { label: "Hash", text: "Protecting a photo computes a SHA-256 hash of its pixels and a perceptual dHash of what it looks like." },
+      { label: "Mark", text: "A 128-bit watermark (lookup ID + perceptual hash) is hidden in the image's DCT frequency data. It's invisible and survives JPEG saves." },
+      { label: "Sign", text: "The device signs the hashes, certificate and timestamp, then uploads the payload to the cloud image registry." },
+      { label: "Verify", text: "Five checks (watermark, tamper, master cert, signature, revocation) return a verdict like AUTHENTIC, TAMPERED, CLONE_APP or REVOKED." },
     ],
-    tech: ['React Native', 'Expo', 'Python', 'TypeScript', 'NVIDIA NIM', 'Cloudflare Workers', 'SQLite'],
-    link: 'https://github.com/Kishalll/threat_lens',
-    icon: ShieldCheck,
+    features: [
+      { title: "Background scam scanner", text: "Reads WhatsApp, SMS, Telegram and Gmail notifications even when closed; NVIDIA NIM flags scams tuned for UPI, OTP and KYC fraud in Indian languages." },
+      { title: "Breach monitor", text: "XposedOrNot and LeakCheck checks every 6–24 hours, with AI-written recovery steps." },
+    ],
+    metrics: [
+      { value: '5', label: 'checks per verification' },
+      { value: '128-bit', label: 'invisible watermark' },
+      { value: '4', label: 'message apps scanned' },
+    ],
+    tech: ['TypeScript', 'React Native', 'Expo', 'Cloudflare Workers', 'D1', 'NVIDIA NIM', 'SQLite'],
+    link: 'https://github.com/Kishalll/threat-lens',
     span: 'col-span-1',
-    accentColor: '#FFFF00',
     actionLabel: 'Verify Threat Model',
   },
   {
     id: 'fastfrwd',
     name: 'FastFrwd',
-    tagline: 'Video Indexing & Document Q&A with Real-Time Streaming',
-    description: 'Full-stack platform built with Vite and Express SSE for live playlist indexing and token-streamed AI chat. Uses a yt-dlp pipeline to chunk lecture videos into structured learning units with NVIDIA NIM RAG (nv-embedqa-e5-v5 + Llama 3.3 70B) and multi-format document ingestion (PDF, DOCX, TXT, MD).',
-    overview: "A web platform for learning from lecture videos and documents: it indexes them, then answers questions about them in a live chat.",
+    tagline: 'AI Tutor for Entire YouTube Playlists and Your Documents',
+    overview: "Paste a YouTube playlist (100+ videos) plus your PDFs, and an AI tutor teaches you the material, naming the video or document behind every answer.",
     details: [
-      { label: "Video indexing", text: "A yt-dlp pipeline indexes playlists live and splits each lecture video into structured learning units." },
-      { label: "Documents", text: "PDF, DOCX, TXT and Markdown files can be ingested alongside the videos." },
-      { label: "Answers", text: "Retrieval-augmented generation with NVIDIA NIM, using nv-embedqa-e5-v5 embeddings and Llama 3.3 70B." },
-      { label: "Streaming", text: "Express server-sent events stream the chat reply token by token to a Vite and React front end." },
+      { label: "Fetch", text: "yt-dlp lists the playlist and downloads subtitles only, no video, then parses and de-duplicates the captions." },
+      { label: "Parse", text: "PDF, DOCX, TXT and Markdown are parsed too, telling searchable, scanned and empty PDFs apart." },
+      { label: "Chunk", text: "A recursive splitter cuts text into ~512-token chunks with ~100-token overlap, each tagged with its source." },
+      { label: "Embed", text: "Chunks are embedded in batches with NVIDIA nv-embedqa-e5-v5 and stored locally, so answers stay fast." },
+      { label: "Teach", text: "Each question pulls the top 8 chunks by cosine similarity and Llama 3.3 70B streams a step-by-step lesson in the student's language." },
     ],
-    tech: ['React.js', 'Node.js', 'Vite', 'Express SSE', 'NVIDIA NIM', 'yt-dlp', 'RAG'],
+    features: [
+      { title: "Teaches, not just answers", text: "Explains from the basics, asks check-in questions and works through practice problems." },
+      { title: "Resilient indexing", text: "Cancel mid-way, retry failed videos, and duplicate videos are never indexed twice." },
+      { title: "Free and local", text: "Runs on your machine with your own NVIDIA key, and the index is stored locally." },
+    ],
+    metrics: [
+      { value: '100+', label: 'videos per playlist' },
+      { value: '70B', label: 'Llama 3.3 tutor' },
+      { value: '4', label: 'document formats' },
+    ],
+    tech: ['Node.js', 'Express', 'Vite', 'SSE', 'NVIDIA NIM', 'yt-dlp', 'RAG'],
     link: 'https://github.com/Kishalll/fastfrwd',
-    icon: Cpu,
     span: 'col-span-1',
-    accentColor: '#DFFF00',
     actionLabel: 'Mount Vector RAG',
   },
   {
     id: 'promptwars',
     name: 'PromptWars',
-    tagline: 'Multiplayer Prompt-Engineering Arena with Local LLM Scoring',
-    description: 'LAN & web multiplayer prompt battle game where competitors battle across 3 rounds to describe hidden targets. Features synchronized round timers, Socket.IO real-time matchmaking, SQLite persistent leaderboards, and an Ollama local scoring pipeline combining embedding cosine similarity with an LLM evaluator.',
-    overview: "A multiplayer game where players write prompts to describe a hidden target, and a locally run language model scores how close each one gets.",
+    tagline: 'Real-Time Multiplayer Prompt Battles Scored by a Local LLM',
+    overview: "Two players get the same hidden target and 30 seconds to describe it. A local model scores whose prompt comes closest, round after round.",
     details: [
-      { label: "Gameplay", text: "Played over LAN or the web across three rounds, with synchronized round timers." },
-      { label: "Matchmaking", text: "Socket.IO handles real-time matchmaking between players." },
-      { label: "Scoring", text: "An Ollama pipeline combines embedding cosine similarity with an LLM evaluator." },
-      { label: "Leaderboard", text: "Results persist in a SQLite leaderboard." },
-      { label: "Built with", text: "Next.js, React and Node.js." },
+      { label: "Queue", text: "Players join a matchmaking queue and the first two are paired into a match over Socket.IO." },
+      { label: "Target", text: "Both players get the same target subject, such as 'a futuristic city'." },
+      { label: "Round", text: "A synchronized 30-second server timer runs, ends early once both submit, and handles disconnects and timeouts." },
+      { label: "Score", text: "nomic-embed-text compares each prompt to the target by cosine similarity, with a qwen2.5:3b judge as fallback; similarity maps to 0–50 points." },
+      { label: "Rank", text: "Scores broadcast live to both players and persist in a SQLite leaderboard." },
     ],
-    tech: ['Next.js', 'React.js', 'Node.js', 'Socket.IO', 'SQLite', 'Ollama LLM'],
+    features: [
+      { title: "LAN party ready", text: "Host on one machine and anyone on the same network can join from a browser." },
+    ],
+    metrics: [
+      { value: '30s', label: 'per round' },
+      { value: '0–50', label: 'points per prompt' },
+      { value: '100%', label: 'local scoring' },
+    ],
+    tech: ['Next.js 15', 'Node.js', 'Express', 'Socket.IO', 'SQLite', 'Ollama'],
     link: 'https://github.com/Kishalll/PromptWars',
-    icon: Gamepad2,
     span: 'col-span-1',
-    accentColor: '#CCFF00',
     actionLabel: 'Build Arena Layout',
   },
   {
     id: 'egateway',
     name: 'eGateway Extension',
-    tagline: 'Automatic Institutional Proxy Routing for Academic Portals',
-    description: 'Manifest V3 Chrome extension detecting visits to supported academic repositories (IEEE Xplore, ScienceDirect, JSTOR, Springer, Wiley) and dynamically routing requests through institutional authentication proxies with session preservation.',
-    overview: "A Chrome extension that sends visits to academic journal sites through your institution's login proxy automatically.",
+    tagline: 'Automatic Library-Proxy Access to Research Portals for VIT Chennai',
+    overview: "A published Chrome extension: open a paper on IEEE Xplore, ScienceDirect, JSTOR or 12 other portals and it routes you through the VIT Chennai library proxy automatically.",
     details: [
-      { label: "Supported sites", text: "IEEE Xplore, ScienceDirect, JSTOR, Springer and Wiley." },
-      { label: "Routing", text: "It detects a visit to one of these sites and reroutes the requests through the institutional authentication proxy." },
-      { label: "Session", text: "Your session is preserved while requests are rerouted." },
-      { label: "Built with", text: "JavaScript on Manifest V3, using the Chrome WebNavigation API." },
+      { label: "Detect", text: "The webNavigation API catches visits to 15 supported research portals before the page loads." },
+      { label: "Rewrite", text: "A conversion engine rewrites the URL into its eGateway proxy form and keeps the target across proxy sub-domains." },
+      { label: "Login", text: "If you aren't signed in, you go through the institutional login once and land straight on the paper." },
+      { label: "Alive", text: "A Chrome alarm pings the session every 5 minutes and re-checks after sleep or long idle." },
+      { label: "Expiry", text: "Cookie diffing catches expired sessions and ghost logins, and shows a notification instead of a broken page." },
     ],
-    tech: ['JavaScript', 'Chrome Extension API', 'Manifest V3', 'WebNavigation'],
+    features: [
+      { title: "Zero extra clicks", text: "Nothing to open or toggle: click a paper link as usual and it opens through the library." },
+    ],
+    metrics: [
+      { value: 'Live', label: 'on the Chrome Web Store' },
+      { value: '15', label: 'research portals' },
+      { value: '5 min', label: 'session keep-alive' },
+    ],
+    tech: ['JavaScript', 'Manifest V3', 'webNavigation', 'Alarms API', 'Storage API'],
     link: 'https://chromewebstore.google.com/detail/ajapkokgpikmgcoehejlhccjjgmhfblp?utm_source=item-share-cb',
     isExternal: true,
-    icon: Chrome,
     span: 'col-span-1',
-    accentColor: '#FFFFFF',
     actionLabel: 'Mount Proxy Engine',
   },
 ];
 
 /**
- * Phone-only card body. Collapsed it shows a short overview; "Read more" swaps it for the detailed
- * write-up. The two views never share a paragraph. (Desktop keeps the full description.)
+ * Animated architecture strip: one node per stage, a data dot flowing along the track, and the
+ * active stage's explanation underneath. It steps through the stages on its own until the visitor
+ * picks one (hover, focus or tap), so the card explains itself without a wall of text.
  */
-const ProjectReadMore: React.FC<{
-  id: string;
-  overview: string;
-  details: { label: string; text: string }[];
-}> = ({ id, overview, details }) => {
-  const [open, setOpen] = useState(false);
-  const panelId = `${id}-details`;
+const ProjectPipeline: React.FC<{ id: string; stages: { label: string; text: string }[] }> = ({ id, stages }) => {
+  const { prefersReducedMotion } = useChoreographer();
+  const [active, setActive] = useState(0);
+  const [pinned, setPinned] = useState(false);
+  const n = stages.length;
 
-  const toggle = () => {
-    setOpen((v) => !v);
-    // The card changes height: let ScrollTrigger re-measure everything below it
-    window.setTimeout(() => ScrollTrigger.refresh(), 360);
+  useEffect(() => {
+    if (pinned || prefersReducedMotion) return;
+    const t = window.setInterval(() => setActive((a) => (a + 1) % n), 2800);
+    return () => window.clearInterval(t);
+  }, [pinned, prefersReducedMotion, n]);
+
+  const pick = (i: number) => {
+    setActive(i);
+    setPinned(true);
   };
-
-  const pane = 'grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out';
+  // Track runs between the first and last node centres
+  const inset = `${50 / n}%`;
+  const progress = n > 1 ? (active / (n - 1)) * 100 : 0;
 
   return (
-    <div className="md:hidden pt-2">
-      <div
-        className={`${pane} ${open ? 'grid-rows-[0fr] opacity-0 invisible' : 'grid-rows-[1fr] opacity-100 visible'}`}
-        aria-hidden={open}
-      >
-        <p className="min-h-0 overflow-hidden text-sm text-zinc-400 leading-relaxed">{overview}</p>
+    <div>
+      <div className="relative grid gap-1.5" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+        <div className="absolute top-1/2 -translate-y-1/2 h-px bg-ice/30" style={{ left: inset, right: inset }} aria-hidden="true">
+          <div className="absolute inset-y-0 left-0 bg-kiwi transition-[width] duration-500 ease-out" style={{ width: `${progress}%` }} />
+          <span className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-kiwi motion-safe:animate-pipe-flow motion-reduce:hidden" />
+        </div>
+        {stages.map((st, i) => {
+          const on = i === active;
+          const done = i < active;
+          return (
+            <button
+              key={st.label}
+              type="button"
+              onMouseEnter={() => pick(i)}
+              onFocus={() => pick(i)}
+              onClick={() => pick(i)}
+              aria-pressed={on}
+              aria-controls={`${id}-stage`}
+              className={`relative z-10 h-8 rounded-lg border font-mono text-[11px] font-medium transition-colors duration-300 truncate px-1 ${
+                on
+                  ? 'bg-kiwi text-black border-kiwi'
+                  : done
+                    ? 'bg-black text-kiwi border-kiwi/50'
+                    : 'bg-black text-zinc-400 border-ice/40 hover:text-white hover:border-ice'
+              }`}
+            >
+              <span className="sm:hidden">{String(i + 1).padStart(2, '0')}</span>
+              <span className="hidden sm:inline">{st.label}</span>
+            </button>
+          );
+        })}
       </div>
-
-      <div
-        id={panelId}
-        className={`${pane} ${open ? 'grid-rows-[1fr] opacity-100 visible' : 'grid-rows-[0fr] opacity-0 invisible'}`}
-        aria-hidden={!open}
-      >
-        <dl className="min-h-0 overflow-hidden space-y-3.5">
-          {details.map((d) => (
-            <div key={d.label}>
-              <dt className="text-[11px] font-mono font-semibold uppercase tracking-wider text-kiwi/80">{d.label}</dt>
-              <dd className="mt-0.5 text-sm text-zinc-300 leading-relaxed">{d.text}</dd>
-            </div>
-          ))}
-        </dl>
+      <div id={`${id}-stage`} aria-live="polite" className="mt-3 grid text-sm text-zinc-300 leading-relaxed">
+        {stages.map((st, i) => (
+          <p
+            key={st.label}
+            aria-hidden={i !== active}
+            className={`[grid-area:1/1] transition-opacity duration-300 ${i === active ? 'visible opacity-100' : 'invisible opacity-0'}`}
+          >
+            <span className="font-mono text-[11px] uppercase tracking-wider text-ice mr-2">
+              {String(i + 1).padStart(2, '0')} · {st.label}
+            </span>
+            {st.text}
+          </p>
+        ))}
       </div>
-
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-controls={panelId}
-        className="mt-2 -mb-1 inline-flex items-center gap-1.5 min-h-11 pr-3 text-sm font-semibold text-kiwi"
-      >
-        {open ? 'Show less' : 'Read more'}
-        <ChevronDown size={16} className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-      </button>
     </div>
   );
 };
 
 export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) => {
   const containerRef = useRef<HTMLElement>(null);
-  const { isMobile, prefersReducedMotion, rebuildOnReentry } = useChoreographer();
+  const { isMobile, skipBuild, rebuildOnReentry } = useChoreographer();
 
   // Header Elements
   const headerTitleRef = useRef<HTMLHeadingElement>(null);
   const headerDescRef = useRef<HTMLParagraphElement>(null);
 
-  // 6 Project Card Refs
+  // One ref per project card (keep in sync with PROJECTS_DATA)
   const cardRefs = [
+    useRef<HTMLDivElement>(null),
     useRef<HTMLDivElement>(null),
     useRef<HTMLDivElement>(null),
     useRef<HTMLDivElement>(null),
@@ -239,10 +319,10 @@ export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) 
   // Pool-managed autonomous cursor choreographer
   const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
 
-  const initialStyle = prefersReducedMotion ? undefined : { opacity: 0, visibility: 'hidden' as const };
+  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
   useLayoutEffect(() => {
-    if (prefersReducedMotion) return;
+    if (skipBuild) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -262,7 +342,7 @@ export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) 
     }, container);
 
     return () => ctx.revert();
-  }, [buildKey, prefersReducedMotion]);
+  }, [buildKey, skipBuild]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -281,7 +361,7 @@ export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) 
           ...cardRefs.map((r) => r.current),
         ].filter(Boolean) as HTMLElement[];
 
-        if (prefersReducedMotion) {
+        if (skipBuild) {
           gsap.set(allContentElements, { autoAlpha: 1, y: 0, scale: 1 });
           return;
         }
@@ -375,12 +455,12 @@ export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) 
       releaseAll();
       ctx.revert();
     };
-  }, [buildKey, prefersReducedMotion, isMobile, rebuildOnReentry]);
+  }, [buildKey, skipBuild, isMobile, rebuildOnReentry]);
 
   return (
     <section 
       ref={containerRef}
-      className="relative pt-4 pb-10 sm:pt-6 sm:pb-14 min-h-[600px] w-full scroll-mt-16" 
+      className="relative pt-2 pb-4 sm:pt-4 sm:pb-6 w-full scroll-mt-16" 
       id="projects"
     >
       {/* 1. GUIDELINES OVERLAY LAYER */}
@@ -396,11 +476,11 @@ export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) 
       <div className="flex flex-col gap-8 relative z-10">
         
         {/* SECTION HEADER */}
-        <div className="space-y-3 max-w-3xl min-h-[100px]">
+        <div className="space-y-3 max-w-3xl">
           <h2 
             ref={headerTitleRef}
             style={initialStyle}
-            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight font-sans inline-block"
+            className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             Featured Projects
           </h2>
@@ -417,44 +497,33 @@ export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) 
         {/* PROJECTS GRID */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
           {PROJECTS_DATA.map((project, idx) => {
-            const Icon = project.icon;
             return (
               <div 
                 key={project.id}
                 ref={cardRefs[idx]}
                 style={initialStyle}
-                className={`relative ${project.span || 'col-span-1'} md:min-h-[300px]`}
+                className={`relative ${project.span || 'col-span-1'}`}
               >
-                <div className="relative p-6 sm:p-7 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-all duration-300 flex flex-col justify-between gap-6 shadow-xl overflow-hidden h-full group">
+                <div className="relative p-6 sm:p-7 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-all duration-300 flex flex-col gap-5 shadow-xl overflow-hidden h-full group">
                   
                   {/* ARCHITECTURE HEADER */}
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div 
-                        className="w-10 h-10 rounded-xl bg-black border flex items-center justify-center shrink-0 shadow-md"
-                        style={{ borderColor: `${project.accentColor}40` }}
-                      >
-                        <Icon size={18} style={{ color: project.accentColor }} />
-                      </div>
-
-                      <div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight group-hover:text-kiwi transition-colors">
-                          {project.name}
-                        </h3>
-                      </div>
-                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight group-hover:text-kiwi transition-colors self-center">
+                      {project.name}
+                    </h3>
 
                     {/* Action link */}
+                    {project.link && (
                     <a
                       href={project.link}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-2.5 rounded-xl bg-black/80 border border-kiwi-border text-zinc-400 hover:text-black hover:bg-kiwi hover:border-kiwi transition-all duration-200 shrink-0 shadow-md flex items-center gap-1.5 text-xs font-semibold relative"
-                      aria-label={`Open ${project.name} repository`}
+                      aria-label={`Open ${project.name} ${project.isExternal ? 'site' : 'repository'}`}
                     >
                       {project.isExternal ? (
                         <>
-                          <span className="hidden sm:inline">Web Store</span>
+                          <span className="hidden sm:inline">{project.linkLabel ?? 'Web Store'}</span>
                           <ExternalLink size={15} />
                         </>
                       ) : (
@@ -464,21 +533,53 @@ export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) 
                         </>
                       )}
                     </a>
+                    )}
                   </div>
 
-                  {/* SPECS & DESCRIPTION */}
-                  <div className="space-y-2 md:min-h-[90px]">
-                    <p className="text-xs sm:text-[13px] font-mono font-medium text-zinc-200 leading-snug">
+                  {/* PITCH: tagline, one short paragraph, headline numbers */}
+                  <div className="space-y-3">
+                    <p className="text-xs sm:text-[13px] font-mono font-medium text-kiwi/90 leading-snug">
                       {project.tagline}
                     </p>
-                    <p className="hidden md:block text-sm text-zinc-400 leading-relaxed font-normal">
-                      {project.description}
-                    </p>
-                    <ProjectReadMore id={project.id} overview={project.overview} details={project.details} />
+                    <p className="text-sm sm:text-[15px] text-zinc-300 leading-relaxed">{project.overview}</p>
+                    {project.metrics && (
+                      <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                        {project.metrics.map((m) => (
+                          <div key={m.label} className="flex items-baseline gap-3 sm:block rounded-xl bg-black/70 border border-zinc-800/80 px-3 py-2.5">
+                            <dt className="sr-only">{m.label}</dt>
+                            <dd className="font-display text-lg sm:text-2xl font-bold text-white leading-none tracking-tight whitespace-nowrap">{m.value}</dd>
+                            <dd className="sm:mt-1.5 text-[11px] font-mono text-zinc-500 leading-tight">{m.label}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
                   </div>
 
+                  {/* HOW IT WORKS: animated architecture */}
+                  <div>
+                    <p className="mb-2.5 text-[11px] font-mono uppercase tracking-wider text-zinc-500">How it works</p>
+                    <ProjectPipeline id={project.id} stages={project.details} />
+                  </div>
+
+                  {/* HIGHLIGHTS: the features worth knowing about */}
+                  {project.features && (
+                    <div>
+                      <p className="mb-2.5 text-[11px] font-mono uppercase tracking-wider text-zinc-500">Highlights</p>
+                      <ul className={`grid gap-x-6 gap-y-2.5 ${project.span === 'md:col-span-2' ? 'md:grid-cols-2' : ''}`}>
+                        {project.features.map((f) => (
+                          <li key={f.title} className="flex gap-2.5 text-sm leading-relaxed">
+                            <span className="mt-[0.55rem] w-1.5 h-1.5 shrink-0 rounded-full bg-kiwi" aria-hidden="true" />
+                            <span className="text-zinc-400">
+                              <span className="font-semibold text-white">{f.title}.</span> {f.text}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {/* TECH STACK TAGS */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-kiwi-border/60 relative min-h-[36px]">
+                  <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3 border-t border-kiwi-border/60 relative">
                     {project.tech.map((t) => (
                       <span 
                         key={t}
