@@ -7,22 +7,16 @@ import { ProjectsCanvas } from './components/projects/ProjectsCanvas';
 import { SkillsCanvas } from './components/skills/SkillsCanvas';
 import { ContactCanvas } from './components/contact/ContactCanvas';
 import { VisitorCursor } from './components/canvas/VisitorCursor';
-import { SwarmLayer } from './components/canvas/SwarmLayer';
 import { BackgroundField } from './components/canvas/BackgroundField';
-import { ChoreographerProvider, useChoreographer } from './animation/ChoreographerContext';
 
-function PortfolioAppContent() {
+export default function App() {
   useLenis();
-  const { replayKey, canSkipIntro } = useChoreographer();
 
   return (
-    // overflow-x-clip (not hidden) so build overlays never cause sideways scroll and sticky still works
+    // overflow-x-clip (not hidden): no sideways scroll, and the sticky header still works
     <div className="relative min-h-screen overflow-x-clip bg-black text-white font-sans selection:bg-kiwi selection:text-black">
       {/* The visitor's own cursor (replaces the native pointer on mouse devices) */}
       <VisitorCursor />
-
-      {/* Global flock of agent arrows: hovers around the visitor's mouse, leaves to build, returns */}
-      <SwarmLayer />
 
       {/* Background Dot-Matrix Canvas Grid */}
       <div 
@@ -39,15 +33,9 @@ function PortfolioAppContent() {
         aria-hidden="true"
       />
 
-      {/* Intro skip hint: visible only while the first build runs */}
-      {canSkipIntro && (
-        <div className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none font-mono text-[11px] text-zinc-400 bg-black/70 border border-zinc-800 rounded-full px-3 py-1.5 backdrop-blur">
-          {window.matchMedia('(hover: none)').matches ? 'Tap to skip intro' : 'Click or press any key to skip intro'}
-        </div>
-      )}
 
       {/* TOP NAVIGATION */}
-      <CanvasHeader buildKey={replayKey} />
+      <CanvasHeader />
 
       {/* Phone navigation (hidden from tablet width up) */}
       <BottomTabBar />
@@ -55,34 +43,19 @@ function PortfolioAppContent() {
       {/* MAIN CANVAS BODY */}
       <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 flex flex-col gap-8 pt-6 pb-2 md:pt-8 md:pb-2">
         {/* HERO SECTION */}
-        <HeroBuilderCanvas 
-          key={`hero-${replayKey}`}
-          buildKey={replayKey}
-        />
+        <HeroBuilderCanvas />
 
         {/* ABOUT & ENGINEERING SPEC */}
-        <AboutCanvas 
-          key={`about-${replayKey}`}
-          buildKey={replayKey}
-        />
+        <AboutCanvas />
 
         {/* PROJECTS SHOWCASE */}
-        <ProjectsCanvas 
-          key={`projects-${replayKey}`}
-          buildKey={replayKey}
-        />
+        <ProjectsCanvas />
 
         {/* SKILLS AUTO-LAYOUT TRAYS */}
-        <SkillsCanvas 
-          key={`skills-${replayKey}`}
-          buildKey={replayKey}
-        />
+        <SkillsCanvas />
 
         {/* COLLABORATIVE CONTACT BOARD */}
-        <ContactCanvas 
-          key={`contact-${replayKey}`}
-          buildKey={replayKey}
-        />
+        <ContactCanvas />
       </main>
 
       {/* FOOTER */}
@@ -97,13 +70,5 @@ function PortfolioAppContent() {
         </div>
       </footer>
     </div>
-  );
-}
-
-export default function App() {
-  return (
-    <ChoreographerProvider>
-      <PortfolioAppContent />
-    </ChoreographerProvider>
   );
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { getMousePos } from '../../animation/mouseTracker';
-import { useChoreographer } from '../../animation/ChoreographerContext';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 /**
  * Site-wide animated honeycomb background (alternative to WaveBackground).
@@ -22,7 +22,7 @@ const GLOW_RADIUS = 170; // reach of the cursor effect (px)
 
 export const HexBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { prefersReducedMotion } = useChoreographer();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;

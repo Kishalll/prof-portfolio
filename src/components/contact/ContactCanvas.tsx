@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { 
   Mail, 
   Github, 
@@ -9,60 +9,17 @@ import {
   Check, 
   ArrowUpRight
 } from 'lucide-react';
-import { gsap, ScrollTrigger, waitForFontsAndLayout } from '../../animation/motionUtils';
-import { buildText, buildBlock, createTargetTrigger } from '../../animation/builders';
-import { useChoreographer } from '../../animation/ChoreographerContext';
-import { useSectionChoreographer, ChoreographerLayer } from '../../animation/CursorChoreographer';
-import { GuideLines } from '../canvas/overlays';
 
-interface ContactCanvasProps {
-  buildKey?: number;
-}
 
-export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) => {
-  const containerRef = useRef<HTMLElement>(null);
-  const { isMobile, skipBuild, rebuildOnReentry } = useChoreographer();
+export const ContactCanvas: React.FC = () => {
 
   // Header Elements
-  const headerTitleRef = useRef<HTMLHeadingElement>(null);
-  const headerDescRef = useRef<HTMLParagraphElement>(null);
 
   // Column Targets
-  const leftColRef = useRef<HTMLDivElement>(null);
-  const composerCardRef = useRef<HTMLDivElement>(null);
 
-  // Stat / Label Scramble Target Refs
-  const academicYearRef = useRef<HTMLSpanElement>(null);
-  const statusPillRef = useRef<HTMLSpanElement>(null);
 
-  // Pool-managed autonomous cursor choreographer
-  const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
 
-  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
-  useLayoutEffect(() => {
-    if (skipBuild) return;
-    const container = containerRef.current;
-    if (!container) return;
-
-    const ctx = gsap.context(() => {
-      gsap.set(
-        [
-          headerTitleRef.current,
-          headerDescRef.current,
-          leftColRef.current,
-          composerCardRef.current,
-        ].filter(Boolean),
-        { autoAlpha: 0 }
-      );
-      agents.forEach((agent) => {
-        if (agent.cursorRef.current) gsap.set(agent.cursorRef.current, { autoAlpha: 0 });
-        if (agent.boxRef.current) gsap.set(agent.boxRef.current, { autoAlpha: 0 });
-      });
-    }, container);
-
-    return () => ctx.revert();
-  }, [buildKey, skipBuild]);
 
   // Interactive Form State
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -74,171 +31,6 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
   });
   const [dispatched, setDispatched] = useState(false);
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    let isCancelled = false;
-
-    const ctx = gsap.context(() => {
-      const initScrollBuild = async () => {
-        await waitForFontsAndLayout();
-        if (isCancelled || !container) return;
-
-        const allContentElements = [
-          headerTitleRef.current,
-          headerDescRef.current,
-          leftColRef.current,
-          composerCardRef.current,
-        ].filter(Boolean) as HTMLElement[];
-
-        if (skipBuild) {
-          gsap.set(allContentElements, { autoAlpha: 1, y: 0, scale: 1 });
-          return;
-        }
-
-        ctx.add(() => {
-          // 0. Red Ruler onToggle
-          const rulerEl = container.querySelector('.bg-\\[\\#FF3B30\\]');
-          if (rulerEl) {
-            gsap.set(rulerEl, { scaleY: 0, transformOrigin: 'top center', autoAlpha: 0 });
-            ScrollTrigger.create({
-              trigger: container,
-              start: 'top bottom',
-              end: 'bottom top',
-              onToggle: (self) => {
-                gsap.to(rulerEl, {
-                  scaleY: self.isActive ? 1 : 0,
-                  autoAlpha: self.isActive ? 0.85 : 0,
-                  duration: 0.6,
-                  ease: 'power2.out',
-                });
-              },
-            });
-          }
-
-          // 1. Target: Header Title (SplitText typing)
-          if (headerTitleRef.current) {
-            const agent = assign({ target: headerTitleRef.current, label: 'Type Contact Title', isHeadline: true, isIBeam: true });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildText(tl, {
-              containerEl: container,
-              targetEl: headerTitleRef.current,
-              agent,
-              agentIndex: 1,
-              isHeadline: true,
-              isMobile,
-            });
-            createTargetTrigger(headerTitleRef.current, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: 0.08,
-            });
-          }
-
-          // 3. Target: Header Desc (SplitText typing)
-          if (headerDescRef.current) {
-            const agent = assign({ target: headerDescRef.current, label: 'Format Description', isParagraph: true, isIBeam: true });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildText(tl, {
-              containerEl: container,
-              targetEl: headerDescRef.current,
-              agent,
-              agentIndex: 2,
-              isParagraph: true,
-              isMobile,
-            });
-            createTargetTrigger(headerDescRef.current, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: 0.14,
-            });
-          }
-
-          // 4. Target: Left Column (Direct Channels + ScrambleText)
-          if (leftColRef.current) {
-            const agent = assign({ target: leftColRef.current, label: 'Mount Channels' });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildBlock(tl, {
-              containerEl: container,
-              targetEl: leftColRef.current,
-              agent,
-              agentIndex: 3,
-              isMobile,
-            });
-
-            if (statusPillRef.current) {
-              tl.to(
-                statusPillRef.current,
-                {
-                  scrambleText: {
-                    text: 'Status: Available for Internships',
-                    chars: '0123456789ABCDEF!<>-_/[]{}',
-                    speed: 0.5,
-                  },
-                  duration: 0.75,
-                  ease: 'none',
-                },
-                '-=0.15'
-              );
-            }
-
-            if (academicYearRef.current) {
-              tl.to(
-                academicYearRef.current,
-                {
-                  scrambleText: {
-                    text: '3rd Year (Class of 2028)',
-                    chars: '0123456789ABCDEF!<>-_/[]{}',
-                    speed: 0.5,
-                  },
-                  duration: 0.65,
-                  ease: 'none',
-                },
-                '-=0.15'
-              );
-            }
-
-            const fullReset = () => {
-              reset();
-              if (statusPillRef.current) statusPillRef.current.textContent = 'Status: Available for Internships';
-              if (academicYearRef.current) academicYearRef.current.textContent = '3rd Year (Class of 2028)';
-            };
-
-            createTargetTrigger(leftColRef.current, tl, fullReset, {
-              rebuildOnReentry,
-              staggerDelay: 0.06,
-            });
-          }
-
-          // 5. Target: Composer Card (Message Board)
-          if (composerCardRef.current) {
-            const agent = assign({ target: composerCardRef.current, label: 'Mount Composer' });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildBlock(tl, {
-              containerEl: container,
-              targetEl: composerCardRef.current,
-              agent,
-              agentIndex: 4,
-              isMobile,
-            });
-            createTargetTrigger(composerCardRef.current, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: 0.12,
-            });
-          }
-        });
-
-        ScrollTrigger.refresh();
-      };
-
-      initScrollBuild();
-    }, container);
-
-    return () => {
-      isCancelled = true;
-      releaseAll();
-      ctx.revert();
-    };
-  }, [buildKey, skipBuild, isMobile, rebuildOnReentry]);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText('kishal2007@gmail.com');
@@ -262,36 +54,23 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
   };
 
   return (
-    <section 
-      ref={containerRef}
+    <section
       className="relative pt-2 pb-2 sm:pt-4 sm:pb-4 w-full scroll-mt-16" 
       id="contact"
     >
-      {/* 1. GUIDELINES OVERLAY LAYER */}
-      <GuideLines
-        showRuler={!isMobile}
-        rulerOffset={isMobile ? 12 : 28}
-      />
-
-      {/* 2. POOL-MANAGED AUTONOMOUS CURSOR & SELECTION BOX OVERLAYS */}
-      <ChoreographerLayer agents={agents} />
 
       {/* 4. MAIN CONTENT DOM (Kept in layout; measured then revealed) */}
       <div className="flex flex-col gap-8 relative z-10">
         
         {/* SECTION HEADER */}
         <div className="space-y-3 max-w-3xl">
-          <h2 
-            ref={headerTitleRef}
-            style={initialStyle}
+          <h2
             className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             Let's Connect &amp; Build Together
           </h2>
 
-          <p 
-            ref={headerDescRef}
-            style={initialStyle}
+          <p
             className="text-zinc-300 text-sm sm:text-base leading-relaxed"
           >
             I'm actively looking for opportunities in Systems Engineering, Applied AI/ML, and Software Development. Whether you have an internship role, a project idea, or just want to chat, feel free to reach out!
@@ -302,7 +81,7 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* LEFT COLUMN (5 Cols): Direct Connection Badges */}
-          <div ref={leftColRef} style={initialStyle} className="lg:col-span-5 flex flex-col gap-4">
+          <div className="lg:col-span-5 flex flex-col gap-4">
             
             {/* Email Connection Badge */}
             <div className="p-5 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-all duration-300 flex items-center justify-between gap-4 shadow-xl group">
@@ -381,19 +160,19 @@ export const ContactCanvas: React.FC<ContactCanvasProps> = ({ buildKey = 0 }) =>
               <div>
                 <span className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider block">Education</span>
                 <p className="text-sm font-semibold text-white">VIT Chennai &bull; B.Tech Computer Science</p>
-                <span ref={academicYearRef} className="text-xs text-zinc-500 font-mono">3rd Year (Class of 2028)</span>
+                <span className="text-xs text-zinc-500 font-mono">3rd Year (Class of 2028)</span>
               </div>
             </div>
 
             {/* Status Pill */}
             <div className="p-3.5 rounded-xl bg-black/60 border border-kiwi/30 flex items-center gap-2.5 text-xs font-mono text-kiwi">
               <span className="w-2 h-2 rounded-full bg-kiwi animate-ping shrink-0" />
-              <span ref={statusPillRef}>Status: Available for Internships</span>
+              <span>Status: Available for Internships</span>
             </div>
           </div>
 
           {/* RIGHT COLUMN (7 Cols): Message Composer Card */}
-          <div ref={composerCardRef} style={initialStyle} className="lg:col-span-7">
+          <div className="lg:col-span-7">
             <div className="relative p-6 sm:p-8 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border shadow-2xl overflow-hidden h-full flex flex-col justify-between gap-6">
               
               {/* CARD HEADER */}

@@ -1,19 +1,11 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React from 'react';
 import { 
   Terminal, 
   Brain, 
   Server, 
   Layout
 } from 'lucide-react';
-import { gsap, ScrollTrigger, waitForFontsAndLayout } from '../../animation/motionUtils';
-import { buildText, buildBlock, createTargetTrigger } from '../../animation/builders';
-import { useChoreographer } from '../../animation/ChoreographerContext';
-import { useSectionChoreographer, ChoreographerLayer } from '../../animation/CursorChoreographer';
-import { GuideLines } from '../canvas/overlays';
 
-interface SkillsCanvasProps {
-  buildKey?: number;
-}
 
 interface SkillTrayData {
   id: string;
@@ -64,194 +56,33 @@ const SKILL_TRAYS: SkillTrayData[] = [
   },
 ];
 
-export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
-  const containerRef = useRef<HTMLElement>(null);
-  const { isMobile, skipBuild, rebuildOnReentry } = useChoreographer();
+export const SkillsCanvas: React.FC = () => {
 
   // Header Elements
-  const headerTitleRef = useRef<HTMLHeadingElement>(null);
-  const headerDescRef = useRef<HTMLParagraphElement>(null);
 
-  // 4 Tray Refs
-  const trayRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
 
-  // Pool-managed autonomous cursor choreographer
-  const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
 
-  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
-  useLayoutEffect(() => {
-    if (skipBuild) return;
-    const container = containerRef.current;
-    if (!container) return;
 
-    const ctx = gsap.context(() => {
-      gsap.set(
-        [
-          headerTitleRef.current,
-          headerDescRef.current,
-          ...trayRefs.map((r) => r.current),
-        ].filter(Boolean),
-        { autoAlpha: 0 }
-      );
-      agents.forEach((agent) => {
-        if (agent.cursorRef.current) gsap.set(agent.cursorRef.current, { autoAlpha: 0 });
-        if (agent.boxRef.current) gsap.set(agent.boxRef.current, { autoAlpha: 0 });
-      });
-    }, container);
-
-    return () => ctx.revert();
-  }, [buildKey, skipBuild]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    let isCancelled = false;
-
-    const ctx = gsap.context(() => {
-      const initScrollBuild = async () => {
-        await waitForFontsAndLayout();
-        if (isCancelled || !container) return;
-
-        const allContentElements = [
-          headerTitleRef.current,
-          headerDescRef.current,
-          ...trayRefs.map((r) => r.current),
-        ].filter(Boolean) as HTMLElement[];
-
-        if (skipBuild) {
-          gsap.set(allContentElements, { autoAlpha: 1, y: 0, scale: 1 });
-          return;
-        }
-
-        ctx.add(() => {
-          // 0. Red Ruler onToggle
-          const rulerEl = container.querySelector('.bg-\\[\\#FF3B30\\]');
-          if (rulerEl) {
-            gsap.set(rulerEl, { scaleY: 0, transformOrigin: 'top center', autoAlpha: 0 });
-            ScrollTrigger.create({
-              trigger: container,
-              start: 'top bottom',
-              end: 'bottom top',
-              onToggle: (self) => {
-                gsap.to(rulerEl, {
-                  scaleY: self.isActive ? 1 : 0,
-                  autoAlpha: self.isActive ? 0.85 : 0,
-                  duration: 0.6,
-                  ease: 'power2.out',
-                });
-              },
-            });
-          }
-
-          // 1. Target: Header Title (SplitText typing)
-          if (headerTitleRef.current) {
-            const agent = assign({ target: headerTitleRef.current, label: 'Type Skills Title', isHeadline: true, isIBeam: true });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildText(tl, {
-              containerEl: container,
-              targetEl: headerTitleRef.current,
-              agent,
-              agentIndex: 1,
-              isHeadline: true,
-              isMobile,
-            });
-            createTargetTrigger(headerTitleRef.current, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: 0.08,
-            });
-          }
-
-          // 3. Target: Header Desc (SplitText typing)
-          if (headerDescRef.current) {
-            const agent = assign({ target: headerDescRef.current, label: 'Format Description', isParagraph: true, isIBeam: true });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildText(tl, {
-              containerEl: container,
-              targetEl: headerDescRef.current,
-              agent,
-              agentIndex: 2,
-              isParagraph: true,
-              isMobile,
-            });
-            createTargetTrigger(headerDescRef.current, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: 0.14,
-            });
-          }
-
-          // 4. Targets: 4 Skill Trays
-          trayRefs.forEach((tRef, idx) => {
-            const trayEl = tRef.current;
-            if (!trayEl) return;
-            const trayData = SKILL_TRAYS[idx];
-            const agent = assign({ target: trayEl, label: trayData.actionLabel });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildBlock(tl, {
-              containerEl: container,
-              targetEl: trayEl,
-              agent,
-              agentIndex: 3 + idx,
-              isMobile,
-            });
-
-            createTargetTrigger(trayEl, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: idx * 0.08,
-            });
-          });
-        });
-
-        ScrollTrigger.refresh();
-      };
-
-      initScrollBuild();
-    }, container);
-
-    return () => {
-      isCancelled = true;
-      releaseAll();
-      ctx.revert();
-    };
-  }, [buildKey, skipBuild, isMobile, rebuildOnReentry]);
 
   return (
-    <section 
-      ref={containerRef}
+    <section
       className="relative pt-2 pb-4 sm:pt-4 sm:pb-6 w-full scroll-mt-16" 
       id="skills"
     >
-      {/* 1. GUIDELINES OVERLAY LAYER */}
-      <GuideLines
-        showRuler={!isMobile}
-        rulerOffset={isMobile ? 12 : 28}
-      />
-
-      {/* 2. POOL-MANAGED AUTONOMOUS CURSOR & SELECTION BOX OVERLAYS */}
-      <ChoreographerLayer agents={agents} />
 
       {/* 4. MAIN CONTENT DOM (Kept in layout; measured then revealed) */}
       <div className="flex flex-col gap-8 relative z-10">
         
         {/* SECTION HEADER */}
         <div className="space-y-3 max-w-3xl">
-          <h2 
-            ref={headerTitleRef}
-            style={initialStyle}
+          <h2
             className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             Technologies &amp; Tools
           </h2>
 
-          <p 
-            ref={headerDescRef}
-            style={initialStyle}
+          <p
             className="text-zinc-300 text-sm sm:text-base leading-relaxed"
           >
             Languages, frameworks, and developer tools I work with across systems engineering, AI pipelines, and application development.
@@ -260,13 +91,11 @@ export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ buildKey = 0 }) => {
 
         {/* SKILL TRAYS GRID */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
-          {SKILL_TRAYS.map((tray, idx) => {
+          {SKILL_TRAYS.map((tray) => {
             const Icon = tray.icon;
             return (
               <div 
                 key={tray.id}
-                ref={trayRefs[idx]}
-                style={initialStyle}
                 className="relative"
               >
                 <div className="relative p-6 sm:p-7 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-all duration-300 flex flex-col gap-4 shadow-xl overflow-hidden h-full group">

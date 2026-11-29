@@ -1,17 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Github, 
   ExternalLink,
 } from 'lucide-react';
-import { gsap, ScrollTrigger, waitForFontsAndLayout } from '../../animation/motionUtils';
-import { buildText, buildBlock, createTargetTrigger } from '../../animation/builders';
-import { useChoreographer } from '../../animation/ChoreographerContext';
-import { useSectionChoreographer, ChoreographerLayer } from '../../animation/CursorChoreographer';
-import { GuideLines } from '../canvas/overlays';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
-interface ProjectsCanvasProps {
-  buildKey?: number;
-}
 
 interface ProjectData {
   id: string;
@@ -227,7 +220,7 @@ const PROJECTS_DATA: ProjectData[] = [
  * picks one (hover, focus or tap), so the card explains itself without a wall of text.
  */
 const ProjectPipeline: React.FC<{ id: string; stages: { label: string; text: string }[] }> = ({ id, stages }) => {
-  const { prefersReducedMotion } = useChoreographer();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
   const n = stages.length;
@@ -297,197 +290,34 @@ const ProjectPipeline: React.FC<{ id: string; stages: { label: string; text: str
   );
 };
 
-export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) => {
-  const containerRef = useRef<HTMLElement>(null);
-  const { isMobile, skipBuild, rebuildOnReentry } = useChoreographer();
+export const ProjectsCanvas: React.FC = () => {
 
   // Header Elements
-  const headerTitleRef = useRef<HTMLHeadingElement>(null);
-  const headerDescRef = useRef<HTMLParagraphElement>(null);
 
   // One ref per project card (keep in sync with PROJECTS_DATA)
-  const cardRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
 
-  // Pool-managed autonomous cursor choreographer
-  const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
 
-  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
-  useLayoutEffect(() => {
-    if (skipBuild) return;
-    const container = containerRef.current;
-    if (!container) return;
 
-    const ctx = gsap.context(() => {
-      gsap.set(
-        [
-          headerTitleRef.current,
-          headerDescRef.current,
-          ...cardRefs.map((r) => r.current),
-        ].filter(Boolean),
-        { autoAlpha: 0 }
-      );
-      agents.forEach((agent) => {
-        if (agent.cursorRef.current) gsap.set(agent.cursorRef.current, { autoAlpha: 0 });
-        if (agent.boxRef.current) gsap.set(agent.boxRef.current, { autoAlpha: 0 });
-      });
-    }, container);
-
-    return () => ctx.revert();
-  }, [buildKey, skipBuild]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    let isCancelled = false;
-
-    const ctx = gsap.context(() => {
-      const initScrollBuild = async () => {
-        await waitForFontsAndLayout();
-        if (isCancelled || !container) return;
-
-        const allContentElements = [
-          headerTitleRef.current,
-          headerDescRef.current,
-          ...cardRefs.map((r) => r.current),
-        ].filter(Boolean) as HTMLElement[];
-
-        if (skipBuild) {
-          gsap.set(allContentElements, { autoAlpha: 1, y: 0, scale: 1 });
-          return;
-        }
-
-        ctx.add(() => {
-          // 0. Red Ruler onToggle
-          const rulerEl = container.querySelector('.bg-\\[\\#FF3B30\\]');
-          if (rulerEl) {
-            gsap.set(rulerEl, { scaleY: 0, transformOrigin: 'top center', autoAlpha: 0 });
-            ScrollTrigger.create({
-              trigger: container,
-              start: 'top bottom',
-              end: 'bottom top',
-              onToggle: (self) => {
-                gsap.to(rulerEl, {
-                  scaleY: self.isActive ? 1 : 0,
-                  autoAlpha: self.isActive ? 0.85 : 0,
-                  duration: 0.6,
-                  ease: 'power2.out',
-                });
-              },
-            });
-          }
-
-          // 1. Target: Header Title (SplitText typing)
-          if (headerTitleRef.current) {
-            const agent = assign({ target: headerTitleRef.current, label: 'Type Title', isHeadline: true, isIBeam: true });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildText(tl, {
-              containerEl: container,
-              targetEl: headerTitleRef.current,
-              agent,
-              agentIndex: 0,
-              isHeadline: true,
-              isMobile,
-            });
-            createTargetTrigger(headerTitleRef.current, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: 0.08,
-            });
-          }
-
-          // 2. Target: Header Desc (SplitText typing)
-          if (headerDescRef.current) {
-            const agent = assign({ target: headerDescRef.current, label: 'Format Bio', isParagraph: true, isIBeam: true });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildText(tl, {
-              containerEl: container,
-              targetEl: headerDescRef.current,
-              agent,
-              agentIndex: 1,
-              isParagraph: true,
-              isMobile,
-            });
-            createTargetTrigger(headerDescRef.current, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: 0.14,
-            });
-          }
-
-          // 3. Targets: 5 Project Cards
-          cardRefs.forEach((cRef, idx) => {
-            const cardEl = cRef.current;
-            if (!cardEl) return;
-            const proj = PROJECTS_DATA[idx];
-            const agent = assign({ target: cardEl, label: proj.actionLabel });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildBlock(tl, {
-              containerEl: container,
-              targetEl: cardEl,
-              agent,
-              agentIndex: 2 + (idx % 5),
-              isMobile,
-            });
-
-            createTargetTrigger(cardEl, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: (idx % 2) * 0.08,
-            });
-          });
-        });
-
-        ScrollTrigger.refresh();
-      };
-
-      initScrollBuild();
-    }, container);
-
-    return () => {
-      isCancelled = true;
-      releaseAll();
-      ctx.revert();
-    };
-  }, [buildKey, skipBuild, isMobile, rebuildOnReentry]);
 
   return (
-    <section 
-      ref={containerRef}
+    <section
       className="relative pt-2 pb-4 sm:pt-4 sm:pb-6 w-full scroll-mt-16" 
       id="projects"
     >
-      {/* 1. GUIDELINES OVERLAY LAYER */}
-      <GuideLines
-        showRuler={!isMobile}
-        rulerOffset={isMobile ? 12 : 28}
-      />
-
-      {/* 2. POOL-MANAGED AUTONOMOUS CURSOR & SELECTION BOX OVERLAYS */}
-      <ChoreographerLayer agents={agents} />
 
       {/* 4. MAIN CONTENT DOM (Kept in layout; measured then revealed) */}
       <div className="flex flex-col gap-8 relative z-10">
         
         {/* SECTION HEADER */}
         <div className="space-y-3 max-w-3xl">
-          <h2 
-            ref={headerTitleRef}
-            style={initialStyle}
+          <h2
             className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             Featured Projects
           </h2>
 
-          <p 
-            ref={headerDescRef}
-            style={initialStyle}
+          <p
             className="text-zinc-300 text-sm sm:text-base leading-relaxed"
           >
             Systems software, local AI tools, mobile security applications, and browser extensions built for real-world use.
@@ -496,12 +326,10 @@ export const ProjectsCanvas: React.FC<ProjectsCanvasProps> = ({ buildKey = 0 }) 
 
         {/* PROJECTS GRID */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-          {PROJECTS_DATA.map((project, idx) => {
+          {PROJECTS_DATA.map((project) => {
             return (
               <div 
                 key={project.id}
-                ref={cardRefs[idx]}
-                style={initialStyle}
                 className={`relative ${project.span || 'col-span-1'}`}
               >
                 <div className="relative p-6 sm:p-7 rounded-2xl bg-kiwi-surface/85 border border-kiwi-border hover:border-kiwi/50 transition-all duration-300 flex flex-col gap-5 shadow-xl overflow-hidden h-full group">

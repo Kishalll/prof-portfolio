@@ -1,18 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React from 'react';
 import { 
   Terminal, 
   Layers, 
   Cpu
 } from 'lucide-react';
-import { gsap, ScrollTrigger, waitForFontsAndLayout } from '../../animation/motionUtils';
-import { buildText, buildBlock, createTargetTrigger } from '../../animation/builders';
-import { useChoreographer } from '../../animation/ChoreographerContext';
-import { useSectionChoreographer, ChoreographerLayer } from '../../animation/CursorChoreographer';
-import { GuideLines } from '../canvas/overlays';
 
-interface AboutCanvasProps {
-  buildKey?: number;
-}
 
 const PILLARS_DATA = [
   {
@@ -44,208 +36,26 @@ const PILLARS_DATA = [
   },
 ];
 
-export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
-  const containerRef = useRef<HTMLElement>(null);
-  const { isMobile, skipBuild, rebuildOnReentry } = useChoreographer();
+export const AboutCanvas: React.FC = () => {
 
-  // Content Element Refs
-  const headerTitleRef = useRef<HTMLHeadingElement>(null);
-  const headerDescRef = useRef<HTMLDivElement>(null);
-  const pillarRefs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
-  const pillarNumRefs = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)];
 
-  // GuideLines Refs
-  const hLineRef = useRef<HTMLDivElement>(null);
-  const vLineRef = useRef<HTMLDivElement>(null);
-  const rulerRef = useRef<HTMLDivElement>(null);
 
-  // Pool-managed autonomous cursor choreographer
-  const { agents, assign, releaseAll } = useSectionChoreographer(isMobile);
 
-  const initialStyle = skipBuild ? undefined : { opacity: 0, visibility: 'hidden' as const };
 
-  useLayoutEffect(() => {
-    if (skipBuild) return;
-    const container = containerRef.current;
-    if (!container) return;
 
-    const ctx = gsap.context(() => {
-      gsap.set(
-        [
-          headerTitleRef.current,
-          headerDescRef.current,
-          ...pillarRefs.map((r) => r.current),
-        ].filter(Boolean),
-        { autoAlpha: 0 }
-      );
-      agents.forEach((agent) => {
-        if (agent.cursorRef.current) gsap.set(agent.cursorRef.current, { autoAlpha: 0 });
-        if (agent.boxRef.current) gsap.set(agent.boxRef.current, { autoAlpha: 0 });
-      });
-    }, container);
-
-    return () => ctx.revert();
-  }, [buildKey, skipBuild]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    let isCancelled = false;
-
-    const ctx = gsap.context(() => {
-      const initScrollBuild = async () => {
-        await waitForFontsAndLayout();
-        if (isCancelled || !container) return;
-
-        const allContentElements = [
-          headerTitleRef.current,
-          headerDescRef.current,
-          ...pillarRefs.map((r) => r.current),
-        ].filter(Boolean) as HTMLElement[];
-
-        if (skipBuild) {
-          gsap.set(allContentElements, { autoAlpha: 1, y: 0, scale: 1 });
-          return;
-        }
-
-        ctx.add(() => {
-          // 0. Red Vertical Ruler: onToggle scaling
-          if (rulerRef.current) {
-            gsap.set(rulerRef.current, { scaleY: 0, transformOrigin: 'top center', autoAlpha: 0 });
-            ScrollTrigger.create({
-              trigger: container,
-              start: 'top bottom',
-              end: 'bottom top',
-              onToggle: (self) => {
-                gsap.to(rulerRef.current, {
-                  scaleY: self.isActive ? 1 : 0,
-                  autoAlpha: self.isActive ? 0.85 : 0,
-                  duration: 0.6,
-                  ease: 'power2.out',
-                });
-              },
-            });
-          }
-
-          // 1. Target: Header Title (SplitText typing)
-          if (headerTitleRef.current) {
-            const agent = assign({ target: headerTitleRef.current, label: 'Type Spec Title', isHeadline: true, isIBeam: true });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildText(tl, {
-              containerEl: container,
-              targetEl: headerTitleRef.current,
-              agent,
-              agentIndex: 1,
-              isHeadline: true,
-              isMobile,
-            });
-            createTargetTrigger(headerTitleRef.current, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: 0.08,
-            });
-          }
-
-          // 3. Target: Header Description (SplitText typing)
-          if (headerDescRef.current) {
-            const agent = assign({ target: headerDescRef.current, label: 'Format Description', isParagraph: true, isIBeam: true });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildText(tl, {
-              containerEl: container,
-              targetEl: headerDescRef.current,
-              agent,
-              agentIndex: 2,
-              isParagraph: true,
-              isMobile,
-            });
-            createTargetTrigger(headerDescRef.current, tl, reset, {
-              rebuildOnReentry,
-              staggerDelay: 0.14,
-            });
-          }
-
-          // 4. Targets: 3 Architectural Pillars
-          pillarRefs.forEach((pRef, idx) => {
-            const el = pRef.current;
-            if (!el) return;
-            const agent = assign({ target: el, label: PILLARS_DATA[idx]?.actionLabel || 'Assemble Pillar' });
-            const tl = gsap.timeline({ paused: true });
-            const { reset } = buildBlock(tl, {
-              containerEl: container,
-              targetEl: el,
-              agent,
-              agentIndex: 3 + idx,
-              isMobile,
-            });
-
-            const numSpan = pillarNumRefs[idx]?.current;
-            if (numSpan) {
-              tl.to(
-                numSpan,
-                {
-                  scrambleText: {
-                    text: `0${idx + 1}`,
-                    chars: '0123456789',
-                    speed: 0.5,
-                  },
-                  duration: 0.7,
-                  ease: 'none',
-                },
-                '-=0.2'
-              );
-            }
-
-            const fullReset = () => {
-              reset();
-              if (numSpan) numSpan.textContent = `0${idx + 1}`;
-            };
-
-            createTargetTrigger(el, tl, fullReset, {
-              rebuildOnReentry,
-              staggerDelay: idx * 0.08,
-            });
-          });
-        });
-
-        ScrollTrigger.refresh();
-      };
-
-      initScrollBuild();
-    }, container);
-
-    return () => {
-      isCancelled = true;
-      releaseAll();
-      ctx.revert();
-    };
-  }, [buildKey, skipBuild, isMobile, rebuildOnReentry]);
 
   return (
-    <section 
-      ref={containerRef}
+    <section
       className="relative pt-2 pb-4 sm:pt-4 sm:pb-6 w-full scroll-mt-16" 
       id="about"
     >
-      {/* 1. GUIDELINES OVERLAY LAYER */}
-      <GuideLines
-        showRuler={!isMobile}
-        rulerOffset={isMobile ? 12 : 28}
-        hLineRef={hLineRef}
-        vLineRef={vLineRef}
-        rulerRef={rulerRef}
-      />
-
-      {/* 2. POOL-MANAGED AUTONOMOUS CURSOR & SELECTION BOX OVERLAYS */}
-      <ChoreographerLayer agents={agents} />
 
       {/* 4. MAIN CONTENT DOM (Kept in layout; measured then revealed) */}
       <div className="flex flex-col gap-8 relative z-10">
         
         {/* HEADER & BIO SUMMARY */}
         <div className="space-y-3 max-w-3xl">
-          <h2 
-            ref={headerTitleRef}
-            style={initialStyle}
+          <h2
             className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight inline-block"
           >
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-kiwi via-kiwi-yellow to-kiwi-chartreuse">
@@ -253,7 +63,7 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
             </span>
           </h2>
 
-          <div ref={headerDescRef} style={initialStyle} className="mt-2">
+          <div className="mt-2">
             <p className="text-zinc-300 text-sm sm:text-base md:text-lg leading-relaxed inline-block">
               I'm a 3rd-year CSE student at VIT Chennai. Most of my work sits where systems meet AI: fine-tuning small models until they stay in role, grounding them with RAG, and running them on hardware people actually have, from a CPU-only laptop to a hardened Linux server behind Caddy. I care about the unglamorous parts that make software trustworthy: guardrails, rate limits, tests and clean deployments. I'm also Vice Chairperson of the Zero Bugs Club at VIT Chennai, where I've organised tech events with 170+ participants.
             </p>
@@ -262,13 +72,11 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
 
         {/* THE 3 CONTENT PILLAR BOXES */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-          {PILLARS_DATA.map((pillar, idx) => {
+          {PILLARS_DATA.map((pillar) => {
             const Icon = pillar.icon;
             return (
               <div
                 key={pillar.id}
-                ref={pillarRefs[idx]}
-                style={initialStyle}
                 className="relative p-5 rounded-xl bg-kiwi-surface/80 border border-kiwi-border hover:border-kiwi/40 transition-colors flex flex-col gap-3 shadow-lg group"
               >
                 <div className="flex items-center justify-between text-xs font-mono">
@@ -277,7 +85,7 @@ export const AboutCanvas: React.FC<AboutCanvasProps> = ({ buildKey = 0 }) => {
                     <span>{pillar.title}</span>
                   </div>
 
-                  <span ref={pillarNumRefs[idx]} className="text-[11px] text-zinc-500 font-mono">
+                  <span className="text-[11px] text-zinc-500 font-mono">
                     {pillar.number}
                   </span>
                 </div>

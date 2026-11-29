@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { getMousePos } from '../../animation/mouseTracker';
-import { useChoreographer } from '../../animation/ChoreographerContext';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 /**
  * Site-wide animated wave background.
@@ -24,7 +24,7 @@ const BEND_RADIUS = 190; // reach of the cursor effect (px)
 
 export const WaveBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { prefersReducedMotion } = useChoreographer();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
